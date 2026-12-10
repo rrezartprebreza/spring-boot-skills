@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="spring-boot-skills — production-grade Claude Code and Codex skills for Spring Boot" width="100%"/>
+<img src="assets/banner.svg" alt="spring-boot-skills — version-aware Claude Code and Codex skills for Spring Boot" width="100%"/>
 
 <br/>
 <br/>
 
-**Production-grade Spring Boot skills for Claude Code and Codex. Drop a skill into your project and your AI coding agent instantly understands your architecture, patterns, and conventions.**
+**Version-aware Spring Boot guidance for Claude Code and Codex. Install relevant skills to help your agent follow your project's architecture, patterns and conventions; verify generated changes with your application's tests.**
 
 <br/>
 
-[![skills](https://img.shields.io/badge/skills-44_%C3%97_2-6DB33F?style=for-the-badge&labelColor=0f172a)](skills/)
+[![skills](https://img.shields.io/badge/skills-46_%C3%97_2-6DB33F?style=for-the-badge&labelColor=0f172a)](skills/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x_%7C_4.x-6DB33F?style=for-the-badge&labelColor=0f172a&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&labelColor=0f172a&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![License](https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge&labelColor=0f172a)](LICENSE)
@@ -54,7 +54,7 @@ flowchart LR
     style F fill:#10241a,stroke:#6DB33F,color:#a7f3d0
 ```
 
-This repo is a collection of battle-tested skills. Copy, adapt, drop in.
+This collection combines guidance, illustrative examples and selected executable checks. The verification matrix states what has and has not been tested.
 
 ---
 
@@ -90,17 +90,19 @@ normally have both flavors; genuinely version-specific topics may live only in t
 
 | Folder | Target stack | Compatibility baseline |
 |--------|--------------|-----------------------|
-| [`skills/spring-boot-4/`](skills/spring-boot-4/) | Spring Boot 4.x · Spring Framework 7 · Spring Security 7 · Spring Batch 6 · Jackson 3 · Spring AI 2.0 | Java 17+; examples use Java 21; Boot 4.0.x and 4.1.x |
-| [`skills/spring-boot-3/`](skills/spring-boot-3/) | Spring Boot 3.x · Spring Framework 6 · Spring Security 6 · Spring Batch 5 · Jackson 2 · Spring AI 1.x | Java 17+; examples use Java 21 |
+| [`skills/spring-boot-4/`](skills/spring-boot-4/) | Spring Boot 4.x · Spring Framework 7 · Spring Security 7 · Spring Batch 6 · Jackson 3 · Spring AI 2.0 | Executable baseline: Boot 4.1.0, Java 17/21; see per-skill scope |
+| [`skills/spring-boot-3/`](skills/spring-boot-3/) | Spring Boot 3.x · Spring Framework 6 · Spring Security 6 · Spring Batch 5 · Jackson 2 · Spring AI 1.x | Executable baseline: Boot 3.5.16, Java 17/21; see per-skill scope |
 
-Drop any skill folder into your agent's skills directory. Claude Code users can copy them to `.claude/skills/`; Codex users can adapt the same `SKILL.md` folders for `.codex/skills/`.
+Drop any skill folder into your agent's skills directory. Claude Code users can copy them to `.claude/skills/`; Codex users can adapt the same `SKILL.md` folders for `.agents/skills/`.
 The catalog below links to the **Spring Boot 4** versions — swap `spring-boot-4` for `spring-boot-3` in any path if you're still on Boot 3.
 
 The version guidance follows the [Spring Boot 4 system requirements](https://docs.spring.io/spring-boot/system-requirements.html), the [Spring Boot 4 migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide), and [Spring AI's compatibility guidance](https://docs.spring.io/spring-ai/reference/getting-started.html). Check the official release notes before upgrading a project.
 
-Fast-moving integrations were last verified in August 2026 against Spring Boot 4.1, Spring AI 2.0,
-MCP Java SDK 2.0, Spring Cloud 2025.1, and Spring Cloud Gateway 5.0. Keep BOM-managed dependency
-versions together and recheck the linked official sources before adopting a newer release line.
+The pinned executable baselines are Boot 3.5.16 / 4.1.0 and Java 17/21, not every release
+in those major lines. Consult the [per-skill compatibility inventory](verification/compatibility.json)
+and [coverage matrix](verification/MATRIX.md) for scope and evidence. The scheduled workflow
+rechecks these baselines; dependency-update PRs and a manually selected candidate version
+help detect drift without silently replacing the known baseline.
 
 ### Configuration
 
@@ -193,6 +195,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 | [**spring-security-jwt**](skills/spring-boot-4/spring-security-jwt/) | JWT auth filter chain, access and refresh token validation, RBAC with method security. Opinionated starting point. | `security` `jwt` |
 | [**oauth2-resource-server**](skills/spring-boot-4/oauth2-resource-server/) | OAuth2 resource server config, JWT claim extraction, scope-based authorization. | `security` `oauth2` |
 | [**spring-security-review**](skills/spring-boot-4/spring-security-review/) | Evidence-backed review of object authorization, tenant boundaries, untrusted inputs, and management exposure. | `security` `review` |
+| [**secure-file-storage**](skills/spring-boot-4/secure-file-storage/) | Bounded uploads, private quarantine, owner/tenant access and signed-download lifecycle. | `security` `storage` |
 | [**java-supply-chain-security**](skills/spring-boot-4/java-supply-chain-security/) | Dependency/BOM risk, offline SBOM inventory, compatible remediation, and release provenance. | `security` `supply-chain` |
 | [**security-audit-logging**](skills/spring-boot-4/security-audit-logging/) | Typed security events, privacy boundaries, durable delivery design, and explicit audit failure policies. | `security` `audit` |
 | [**spring-incident-response**](skills/spring-boot-4/spring-incident-response/) | Scoped incident triage, local evidence fingerprints, redacted handoffs, and approval before containment. | `security` `operations` |
@@ -217,6 +220,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 | Skill | Description | Tags |
 |-------|-------------|------|
 | [**testing-pyramid**](skills/spring-boot-4/testing-pyramid/) | Unit → Slice → Integration conventions. `@WebMvcTest`, `@DataJpaTest`, `@MockitoBean`, Testcontainers. | `testing` |
+| [**api-contract-testing**](skills/spring-boot-4/api-contract-testing/) | Executable provider contracts, versioned stubs and consumer compatibility boundaries. | `testing` `contracts` |
 | [**agent-qa-browser-regression**](skills/spring-boot-4/agent-qa-browser-regression/) | Scoped browser QA with agent-qa, run evidence, and memidex memory provenance alongside backend tests. | `testing` `browser` |
 
 ---
@@ -244,32 +248,37 @@ codex --version
 
 **2. Drop a skill into your project**
 
+Choose **one** Boot variant. The names overlap, so copying both into the same directory
+can replace or mix guidance. Check existing files before copying and reconcile modifications
+manually; these examples do not perform upgrades. Current Codex repository-local discovery
+uses [`.agents/skills`](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills).
+Older `.codex/skills` installations should be reviewed and migrated, not silently deleted.
+
 Claude Code:
 ```bash
 PROJECT_DIR=/path/to/my-spring-app
+BOOT=4 # Choose 3 OR 4; do not run both into the same destination.
 mkdir -p "$PROJECT_DIR/.claude/skills"
-# Spring Boot 4 project
-cp -r skills/spring-boot-4/rest-api-conventions "$PROJECT_DIR/.claude/skills/"
-cp -r skills/spring-boot-4/spring-data-jpa "$PROJECT_DIR/.claude/skills/"
-
-# Spring Boot 3 project — same skills, Boot 3 flavor
-cp -r skills/spring-boot-3/rest-api-conventions "$PROJECT_DIR/.claude/skills/"
+cp -Rn "skills/spring-boot-$BOOT/rest-api-conventions" "$PROJECT_DIR/.claude/skills/"
+cp -Rn "skills/spring-boot-$BOOT/spring-data-jpa" "$PROJECT_DIR/.claude/skills/"
 ```
 
 Codex:
 ```bash
 PROJECT_DIR=/path/to/my-spring-app
-mkdir -p "$PROJECT_DIR/.codex/skills"
-# Spring Boot 4 project
-cp -r skills/spring-boot-4/rest-api-conventions "$PROJECT_DIR/.codex/skills/"
-cp -r skills/spring-boot-4/spring-data-jpa "$PROJECT_DIR/.codex/skills/"
-
-# Spring Boot 3 project — same skills, Boot 3 flavor
-cp -r skills/spring-boot-3/rest-api-conventions "$PROJECT_DIR/.codex/skills/"
+BOOT=4 # Choose 3 OR 4; do not run both into the same destination.
+mkdir -p "$PROJECT_DIR/.agents/skills"
+cp -Rn "skills/spring-boot-$BOOT/rest-api-conventions" "$PROJECT_DIR/.agents/skills/"
+cp -Rn "skills/spring-boot-$BOOT/spring-data-jpa" "$PROJECT_DIR/.agents/skills/"
 ```
 
 Run these commands from the root of this repository, or replace `skills/` with the path to your
-local clone.
+local clone. `-n` preserves existing files but is not an updater; use a fresh directory
+for a clean installation and inspect existing installations before changing versions.
+
+For tagged downloads and upgrades, see [Releases](RELEASING.md). The branch's version is
+a release candidate until a maintainer merges, tags and publishes it. Native client discovery
+checks are tracked separately in [installation verification](evaluations/INSTALLATION.md).
 
 For persistent project guidance, start from the matching templates:
 
@@ -314,7 +323,7 @@ codex plugin add spring-boot-3-skills@spring-boot-skills
 ```
 
 The Codex package metadata lives in [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json)
-and the two plugin manifests under [`plugins/`](plugins/). Direct copying into `.codex/skills/`
+and the two plugin manifests under [`plugins/`](plugins/). Direct copying into `.agents/skills/`
 remains supported for projects that do not use plugins.
 
 ### Specialist agents for Claude Code and Codex
@@ -351,7 +360,7 @@ codex
 > Generate a CRUD endpoint for the Order entity following our REST conventions
 ```
 
-That's it. Your agent reads the skill before writing a single line.
+Confirm that the matching skill appears in your client's skill selector, then invoke it explicitly for a smoke test. Automatic selection depends on the request, skill description and client; installation alone does not guarantee activation.
 
 ---
 
@@ -527,7 +536,7 @@ Without the skill, the agent guesses: dead pre-GA artifact names, removed SDK co
 ## 🗺️ Roadmap
 
 - [x] Skills for Spring Batch
-- [x] Spring Boot 4 versions of all 44 skills (`skills/spring-boot-4/`)
+- [x] Spring Boot 4 versions of all 46 skills (`skills/spring-boot-4/`)
 - [x] Skills for Spring Cloud Gateway
 - [x] Skills for Spring WebFlux / reactive patterns
 - [x] Skills for multi-tenancy
@@ -558,7 +567,7 @@ bash scripts/validate-skills.sh
 ```
 
 The validator parses YAML safely, rejects duplicate keys, and checks both version trees, metadata,
-README links and marketplace packaging. There are **44 topics with Boot 3 and Boot 4 variants**.
+README links and marketplace packaging. There are **46 topics with Boot 3 and Boot 4 variants**.
 
 ### Executable verification
 
@@ -585,8 +594,13 @@ document failure policies and limitations rather than treating every example as 
 
 The [workflow fixture](verification/README.md#workflow-contract-verification) adds Reactor
 timeout/cancellation tests, PostgreSQL message deduplication/rollback, JDBC Batch restart
-semantics and Modulith boundary checks. Broker delivery, chunk/JPA templates, crash recovery
-and durable module-event publication remain outside this fixture's scope.
+semantics and Modulith boundary checks. Embedded Kafka checks delivery, retries, dead letters
+and offsets through a fixture adapter. Production serializers/listener discovery, chunk/JPA
+templates, crash recovery and durable module-event publication remain outside its scope.
+
+The [contract/storage fixture](verification/README.md#api-contracts-upload-guards-and-secured-mvc-slices)
+generates provider assertions and stubs from the shipped contracts, rejects a mutated provider,
+tests bounded upload/access guards, and runs the shipped secured MVC slice examples.
 
 [Agent evaluations](evaluations/README.md) provide repeatable prompts and review criteria for
 Claude Code and Codex. Transcript collection and human review are separate from CI validation;

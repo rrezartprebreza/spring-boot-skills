@@ -1,4 +1,4 @@
-<svg width="1200" height="300" viewBox="0 0 1200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="spring-boot-skills — production-grade Claude Code and Codex skills for Spring Boot">
+<svg width="1200" height="300" viewBox="0 0 1200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="spring-boot-skills — version-aware Claude Code and Codex skills for Spring Boot">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -40,7 +40,7 @@
     <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace">
       <text x="64" y="96" font-size="15" letter-spacing="5" fill="#6DB33F" font-weight="600">CLAUDE CODE + CODEX × SPRING BOOT</text>
       <text x="62" y="152" font-size="52" font-weight="800" fill="url(#title)" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">spring-boot-skills</text>
-      <text x="64" y="192" font-size="17" fill="#94a3b8" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">44 production-grade skills that teach your AI agent</text>
+      <text x="64" y="192" font-size="17" fill="#94a3b8" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">46 version-aware skills that teach your AI agent</text>
       <text x="64" y="218" font-size="17" fill="#94a3b8" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">to code Spring Boot like a senior engineer.</text>
 
       <!-- chips -->

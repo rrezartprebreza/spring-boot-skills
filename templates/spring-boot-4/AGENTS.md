@@ -26,7 +26,7 @@
 
 ## Skills
 
-Load relevant skills from `.codex/skills/`. Typical combinations:
+Load relevant skills from `.agents/skills/`. Typical combinations:
 
 - Upgrade: `spring-boot-migration`, `testing-pyramid`
 - Endpoint: `rest-api-conventions`, `api-versioning`, `testing-pyramid`

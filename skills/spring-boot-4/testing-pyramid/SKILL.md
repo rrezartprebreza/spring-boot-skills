@@ -65,6 +65,11 @@ class OrderServiceTest {
 
 ## Slice Tests — Controllers (@WebMvcTest)
 
+Use both `spring-boot-starter-webmvc-test` and `spring-boot-starter-security-test`
+for this secured MVC slice. The MVC test starter alone does not establish security
+coverage. The compiled example checks anonymous denial and missing-CSRF denial so
+a missing filter-chain test integration cannot silently pass as a secured test.
+
 ```java
 // POSTs need .with(csrf()): @WebMvcTest applies Boot's default security (CSRF on);
 // @WithMockUser only authenticates. Add @Import(SecurityConfig.class) to test your real rules.

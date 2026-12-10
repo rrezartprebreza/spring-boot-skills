@@ -25,7 +25,7 @@
 
 ## Skills
 
-Load relevant skills from `.codex/skills/` before changing Spring code. Typical combinations:
+Load relevant skills from `.agents/skills/` before changing Spring code. Typical combinations:
 
 - Endpoint: `rest-api-conventions`, `layered-architecture`, `testing-pyramid`
 - Persistence: `spring-data-jpa`, `transactional-patterns`, `flyway-migrations`

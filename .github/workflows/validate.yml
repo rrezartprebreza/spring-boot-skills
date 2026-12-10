@@ -4,6 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+    inputs:
+      boot3_candidate:
+        description: 'Optional Boot 3 patch candidate (for example 3.5.16); empty keeps baseline'
+        type: string
+        default: ''
+      boot4_candidate:
+        description: 'Optional Boot 4 candidate (for example 4.2.0); empty keeps baseline'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -14,16 +26,16 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.13"
 
@@ -38,6 +50,11 @@ jobs:
 
       - name: Validate agent evaluation cases
         run: python3 scripts/evaluate-skills.py --check
+
+      - name: Check compatibility inventory and release packaging
+        run: |
+          python3 scripts/catalog_maintenance.py
+          python3 scripts/package_release.py --version 1.7.0 --output dist
 
       - name: Compile Spring Boot 4 MCP example
         run: mvn --batch-mode --no-transfer-progress -f verification/spring-boot-4-mcp/pom.xml package
@@ -80,12 +97,22 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+      - name: Select optional compatibility candidate
+        env:
+          CANDIDATE: ${{ matrix.boot == 'boot3' && inputs.boot3_candidate || matrix.boot == 'boot4' && inputs.boot4_candidate || '' }}
+          PROFILE: ${{ matrix.boot }}
+        run: |
+          if [ -n "$CANDIDATE" ]; then
+            [[ "$CANDIDATE" =~ ^[34]\.[0-9]+\.[0-9]+$ ]] || exit 1
+            [[ "$CANDIDATE" == "${PROFILE#boot}."* ]] || exit 1
+            printf 'MAVEN_ARGS=-Dboot.version=%s\n' "$CANDIDATE" >> "$GITHUB_ENV"
+          fi
       - name: Test shipped templates against PostgreSQL and Redis
         env:
           TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/skills
@@ -99,9 +126,11 @@ jobs:
         env:
           TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/skills
         run: mvn --batch-mode --no-transfer-progress -f verification/workflows/pom.xml -P${{ matrix.boot }} -Dmaven.compiler.release=${{ matrix.java }} test
+      - name: Test shipped API contracts, file guards and secured MVC slices
+        run: mvn --batch-mode --no-transfer-progress -f verification/contracts/pom.xml -P${{ matrix.boot }} -Dmaven.compiler.release=${{ matrix.java }} verify
       - name: Upload test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: behavior-${{ matrix.boot }}-java-${{ matrix.java }}
           path: |
@@ -109,3 +138,4 @@ jobs:
             verification/ai/target/surefire-reports/
             verification/security/target/surefire-reports/
             verification/workflows/target/surefire-reports/
+            verification/contracts/target/surefire-reports/

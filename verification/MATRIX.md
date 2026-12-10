@@ -12,12 +12,13 @@ Spring AI 1.0.0 / 2.0.0 respectively. Database CI uses PostgreSQL 16.
 | --- | --- | --- |
 | agent-qa-browser-regression | No Java shipped | Response-level cases and illustrative plans; no live browser/provider execution |
 | ai-observability | Advisor and metrics, both trees | Async saturation, shutdown, writes and failure isolation |
+| api-contract-testing | Shipped YAML generates producer tests, both trees | Contract 4.3.4 / 5.0.3: real MVC adapter, changed-status mutation rejection and local stub JAR; no deployed consumer or authentication proof |
 | api-versioning | No | No |
 | async-execution | ReportTasks and executor configuration, both trees | Proxy dispatch, thread-bound transaction isolation, failed futures and saturation rejection/recovery; no durable job recovery |
 | configuration-properties | ClientProperties, both trees | Valid and invalid startup configuration |
 | container-native-deployment | No | No |
 | domain-driven-design | No | No |
-| event-driven-messaging | good-consumer.java, both trees | PostgreSQL duplicate/concurrent invocation and atomic claim/effect rollback; direct calls, no broker/offset/DLT verification |
+| event-driven-messaging | good-consumer.java, both trees | PostgreSQL duplicate/concurrent invocation and atomic rollback; embedded KRaft broker delivers duplicates through an adapter, bounded poison retry, DLT and committed offsets; no production serializer/schema or annotation wiring proof |
 | flyway-migrations | SQL, not Java | Shipped migration examples, concurrent index and documented baseline setting |
 | hateoas | No | No |
 | hexagonal-architecture | No | No |
@@ -38,6 +39,7 @@ Spring AI 1.0.0 / 2.0.0 respectively. Database CI uses PostgreSQL 16.
 | rest-api-conventions | Envelope, page DTO and handler, both trees | Pagination, HTTP errors and fixture create/retrieve |
 | scheduled-tasks | StaleOrderSchedule, both trees | Disabled/configured cron registration, next-fire calculation and bounded adapter; no distributed scheduler or lease implementation |
 | security-audit-logging | SecurityAuditRecord, both trees | Typed fields, identity requirements and correlation validation; no sink/outbox integration |
+| secure-file-storage | UploadPolicy, both trees | Measured stream limits, empty input, owner/tenant denial and READY-state access; no HTTP multipart, object store, scanner or signed-URL integration |
 | spring-ai-integration | No | No provider or conversation tests |
 | spring-ai-security | DocumentReadTool, both trees | Scoped in-memory reads, argument validation, concurrent call budget and output limits; no model/adapter tests |
 | spring-batch | No shipped templates | Equivalent two-step tasklet fixture: H2 JDBC metadata, rollback, same-instance restart and completed-instance rejection; no chunk/JPA reader or crash-recovery tests |
@@ -51,15 +53,16 @@ Spring AI 1.0.0 / 2.0.0 respectively. Database CI uses PostgreSQL 16.
 | spring-modulith | Minimal fixture packages, not shipped examples | Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests |
 | spring-security-jwt | Templates, both trees | Token/account rejection, authorization and real HTTP authentication |
 | spring-security-review | DocumentAccess, both trees | Identity/scope rejection and scoped in-memory lookup; no HTTP chain or real SQL for this template |
-| testing-pyramid | No inline examples | Equivalent HTTP workflow fixture; application fixtures and Testcontainers snippets not compiled |
+| testing-pyramid | good-controller-test.java, both trees | Real MVC slices: accepted write, anonymous denial, missing CSRF and invalid body; other inline/Testcontainers snippets still illustrative |
 | transactional-patterns | No | Fixture rollback only; no full skill-specific suite |
 | webflux-reactive-patterns | good-reactive-service.java, both trees | Reactor found/missing/error, timeout and cancellation; no HTTP/R2DBC/context propagation tests |
 
 ## Agent evidence
 
-The [published smoke review](../evaluations/SMOKE-REVIEW.md) records one historical Codex
-first-party-JWT response on an uncommitted tree with the configured default model.
-It is not a current-commit regression run. No Claude result is published.
+The [historical smoke review](../evaluations/SMOKE-REVIEW.md) is not a current-commit
+regression result. See [the current run review](../evaluations/RUN-REVIEW.md) for collected
+evidence and blocked clients, and [installation checks](../evaluations/INSTALLATION.md)
+for the separate native-discovery procedure. Do not equate response collection with a pass.
 
 Before claiming validated behavior for both agents, run all configured scenarios from a clean commit,
 record the model identifier, CLI version and commit, and review the rubric for each response.

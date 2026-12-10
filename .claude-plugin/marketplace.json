@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "spring-boot-4-skills",
-      "description": "44 Spring Boot 4 skills including verification, JVM diagnostics, scaffolding, security, Spring AI and MCP, plus six specialist agents for Claude Code.",
+      "description": "46 Spring Boot 4 skills including verification, JVM diagnostics, scaffolding, security, Spring AI and MCP, plus six specialist agents for Claude Code.",
       "source": "./",
       "strict": false,
       "skills": ["./skills/spring-boot-4/"],
@@ -24,7 +24,7 @@
     },
     {
       "name": "spring-boot-3-skills",
-      "description": "44 Spring Boot 3 skills including verification, JVM diagnostics, scaffolding, security, Spring AI and MCP, plus six specialist agents for Claude Code.",
+      "description": "46 Spring Boot 3 skills including verification, JVM diagnostics, scaffolding, security, Spring AI and MCP, plus six specialist agents for Claude Code.",
       "source": "./",
       "strict": false,
       "skills": ["./skills/spring-boot-3/"],

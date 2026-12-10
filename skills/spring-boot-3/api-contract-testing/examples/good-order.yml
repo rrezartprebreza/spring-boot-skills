@@ -1,0 +1,11 @@
+name: get_existing_order
+request:
+  method: GET
+  url: /api/orders/42
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    id: 42
+    status: PLACED

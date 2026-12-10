@@ -1,0 +1,761 @@
+{
+  "inventory_reviewed_on": "2026-12-10",
+  "scope": "Hashes and documented coverage, not per-skill execution or model certification.",
+  "baselines": {
+    "3": {
+      "boot": "3.5.16",
+      "java": [
+        17,
+        21
+      ],
+      "contract": "4.3.4"
+    },
+    "4": {
+      "boot": "4.1.0",
+      "java": [
+        17,
+        21
+      ],
+      "contract": "5.0.3"
+    }
+  },
+  "runtime_evidence": "verification/RUNS.md",
+  "skills": [
+    {
+      "boot": 3,
+      "skill": "agent-qa-browser-regression",
+      "source_sha256": "dffdb73ce50eb730d6ceb3d453a3e35df4285607d4c8bc0a01d6849185d01264",
+      "compiled": "No Java shipped",
+      "runtime": "Response-level cases and illustrative plans; no live browser/provider execution",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "ai-observability",
+      "source_sha256": "dd5cb863f6dd2c3df53d252db35f1f2a07fa3a49b13d8f7a24a3315d12a714e9",
+      "compiled": "Advisor and metrics, both trees",
+      "runtime": "Async saturation, shutdown, writes and failure isolation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "api-contract-testing",
+      "source_sha256": "d2f9491324a7a481ed6ef220397bccbbb878db5d9a4c407b8b0d019187883532",
+      "compiled": "Shipped YAML generates producer tests, both trees",
+      "runtime": "Contract 4.3.4 / 5.0.3: real MVC adapter, changed-status mutation rejection and local stub JAR; no deployed consumer or authentication proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "api-versioning",
+      "source_sha256": "ca03eec648dd21d5720edf3f86c4e207bb55acfdd2fe5d45e60c6bde56cdddc3",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "async-execution",
+      "source_sha256": "5077c9ea444a2a86ae90c1b8cbf32238cfbbfd9cd5bda04dfbc50c17dc2f9a75",
+      "compiled": "ReportTasks and executor configuration, both trees",
+      "runtime": "Proxy dispatch, thread-bound transaction isolation, failed futures and saturation rejection/recovery; no durable job recovery",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "configuration-properties",
+      "source_sha256": "f2ebbdd87a38c33a0b2d5f1d20fee60144ff9b169f7bf2958f4501bd739ac77b",
+      "compiled": "ClientProperties, both trees",
+      "runtime": "Valid and invalid startup configuration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "container-native-deployment",
+      "source_sha256": "fcafef040c8d2c8179646676239a5ae97baf063e3ada20fc30132b5a3c06cb22",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "domain-driven-design",
+      "source_sha256": "896890e06f48adf86da7b8bcb99c80e65b953aad691ad41e5d112ef1d8dc236b",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "event-driven-messaging",
+      "source_sha256": "3e73ffe944e90105048e8e4a98a405bef0566a866677d2aff9ae45d7349e85fc",
+      "compiled": "good-consumer.java, both trees",
+      "runtime": "PostgreSQL duplicate/concurrent invocation and atomic rollback; embedded KRaft broker delivers duplicates through an adapter, bounded poison retry, DLT and committed offsets; no production serializer/schema or annotation wiring proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "flyway-migrations",
+      "source_sha256": "2c515c1cec59a150923a4c14c7f612a7fa2fd406fee7680950851635342a4744",
+      "compiled": "SQL, not Java",
+      "runtime": "Shipped migration examples, concurrent index and documented baseline setting",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "hateoas",
+      "source_sha256": "f43e2c818f291f2108fa28178f2dcf0edad8fb1351f94a09632ac81e2d26845c",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "hexagonal-architecture",
+      "source_sha256": "0870bcdef70f7bca41adc730b44e99026de9331741d73088dddea05f3b4127a3",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "http-interface-clients",
+      "source_sha256": "415bd2a6182a1a4234b7f0ea471de896bbecd2e3962a6be4784fa7a3ae5db77d",
+      "compiled": "CatalogHttpClient, both trees",
+      "runtime": "Real stub HTTP server: transient/permanent status classification and read timeout",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "idempotency-patterns",
+      "source_sha256": "211cdbcc2d340da663525b598a3b43ddd375970ef90153b46ae137cdfe0a815d",
+      "compiled": "SQL, not Java",
+      "runtime": "Claim schema, contention, tenant isolation and rollback; not a payment workflow",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "java-supply-chain-security",
+      "source_sha256": "03d0e1bd1d03013c665ab007e2a26bb73a8716d00c7838ba2842bdda4c68cd78",
+      "compiled": "Python helper, not Java",
+      "runtime": "Offline CycloneDX inventory, malformed input, size/depth limits and CLI; no scanner/signature verification",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "jvm-diagnostics",
+      "source_sha256": "dba19a8abebd03825603020e1b08879351f31365f8781b3f782e97b4fade6463",
+      "compiled": "No Java shipped",
+      "runtime": "Synthetic scenarios; no live attach/profiling or tuning benchmark",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "layered-architecture",
+      "source_sha256": "92c2d2c59c748061f56bc8cc31e4acef2a454c34e95bfca43146cae4ee806dff",
+      "compiled": "CreateOrderRequest, both trees",
+      "runtime": "Bean Validation and HTTP validation; not the full architecture",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "mcp-server",
+      "source_sha256": "e9898757e04f1df09df0ceaff290ac2a5a8e4c16f5bbd85c8858590d3a95fc09",
+      "compiled": "Boot 4 OrderMcpTools",
+      "runtime": "Compilation only; no protocol session tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "multi-module-maven",
+      "source_sha256": "69f540555816cb4d7f5b1f4b24b324e369e3c79e75358e2179a27030069b872d",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "multi-tenancy",
+      "source_sha256": "8710303511a7eddadfc7173cc8aa53ef3ff672ea76f10e95d4a046565ae49a62",
+      "compiled": "Shared-schema templates, both trees",
+      "runtime": "PostgreSQL reads/writes, cache-key isolation, filter cleanup and pooled task propagation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "null-safety",
+      "source_sha256": "853df13a988aedd5623013c40485f7b5014ecb37f211b2ca5f0ee42726bb8448",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "oauth2-resource-server",
+      "source_sha256": "3c4190087d6e26bfd0328f9a8d32762c0f7f608afb7d1d329e71cb32567a6dc1",
+      "compiled": "Config, extractor and identity, both trees",
+      "runtime": "Signed-token issuer/audience/expiry rejection, missing scopes and email-independent account mapping",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "openapi-first",
+      "source_sha256": "31052c8e9dfd051cab37c6df67315f4629303b96b0022946214842132ecbaeae",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "problem-details-rfc9457",
+      "source_sha256": "6762847c84bee9d1561fa264e93804cc5c0df35faddf27b49d7c067e2e3b700b",
+      "compiled": "Handler, both trees",
+      "runtime": "Selected HTTP error contracts",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "production-observability",
+      "source_sha256": "537aebe8df946d5d8ec37ab2a0c24440cf82980d12c60a61af7718de4abb82fd",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "resilience-retry",
+      "source_sha256": "20b77db116fc2a751a809a9308ddab4afc1b9eec5d7bd85e402e53bedeb0bfcd",
+      "compiled": "CatalogRetryService, both trees",
+      "runtime": "Real proxies: recovery, exhaustion, permanent errors and interruption",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "rest-api-conventions",
+      "source_sha256": "c33d7bde729ee05618f76c7bb12a8fa2eb7d4af25482f0e691281cb8f347b8b0",
+      "compiled": "Envelope, page DTO and handler, both trees",
+      "runtime": "Pagination, HTTP errors and fixture create/retrieve",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "scheduled-tasks",
+      "source_sha256": "282c3d1eff71e119921654f794bfc5977f56771d8e0c56297fbbeb7a37c882f4",
+      "compiled": "StaleOrderSchedule, both trees",
+      "runtime": "Disabled/configured cron registration, next-fire calculation and bounded adapter; no distributed scheduler or lease implementation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "secure-file-storage",
+      "source_sha256": "a3f40af2265d19456c581082edcfec426a6c15fa956b55e36cd90035625f84ac",
+      "compiled": "UploadPolicy, both trees",
+      "runtime": "Measured stream limits, empty input, owner/tenant denial and READY-state access; no HTTP multipart, object store, scanner or signed-URL integration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "security-audit-logging",
+      "source_sha256": "b74e6f94c82f8497ab5335e418d442849c616f55a2656dab77a86d6ccafa8ddc",
+      "compiled": "SecurityAuditRecord, both trees",
+      "runtime": "Typed fields, identity requirements and correlation validation; no sink/outbox integration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-ai-integration",
+      "source_sha256": "3a171d176aa82d31d00c46cb6de9cbaa714bedc0ebe0ebff454746c6697c0387",
+      "compiled": "No",
+      "runtime": "No provider or conversation tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-ai-security",
+      "source_sha256": "f822b95315c6b5ddac16395f4d45975b927b77e58b6a0223a2ff3172453afd14",
+      "compiled": "DocumentReadTool, both trees",
+      "runtime": "Scoped in-memory reads, argument validation, concurrent call budget and output limits; no model/adapter tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-batch",
+      "source_sha256": "2bfd73ab254f285c6102e207926c58ad90cab795cf9b9897030519d2b47723a1",
+      "compiled": "No shipped templates",
+      "runtime": "Equivalent two-step tasklet fixture: H2 JDBC metadata, rollback, same-instance restart and completed-instance rejection; no chunk/JPA reader or crash-recovery tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-boot-migration",
+      "source_sha256": "1d0e46656b4def79f88ee27b24a6855918c678d3884bbd604ee5b34bdfe2b35d",
+      "compiled": "No",
+      "runtime": "No generated application migration tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-boot-scaffolding",
+      "source_sha256": "4317ecd1a8b4855a2d8398d0628e8d6a4409e7780d233a38f183b5aa87c3329c",
+      "compiled": "No generator shipped",
+      "runtime": "Synthetic scenarios; no live Initializr-generated application verification",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-boot-verification",
+      "source_sha256": "887df11a42b2afbd193685eff07aa440b62ed38341d5d244421daab02a8a213f",
+      "compiled": "No runner shipped",
+      "runtime": "Synthetic scenarios; no proof of an arbitrary application's readiness",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-cloud-gateway",
+      "source_sha256": "529eaf99966b176b737bf00b837483719a8b5d8d9c1db8f7a7f2a0d323aec0c6",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-data-jpa",
+      "source_sha256": "4c3915a6f0a91d31f071be9d7337bcb833c01dc67616dde62ce47eefc5e857b5",
+      "compiled": "No",
+      "runtime": "Fixture entity checks mappings, versioning and rollback; not every shipped snippet",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-data-redis",
+      "source_sha256": "0a04d886bbffc55e6c0a6e819dec23d1e1073427d3cd953293488f0a98374409",
+      "compiled": "Config, coalescing manager, optional lookup and atomic limiter, both trees",
+      "runtime": "Redis 7.4: concurrent loads, TTL, serialization, transaction callbacks, concurrent admission and fixed-window expiry; injected outage failures and real recovered reads",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-incident-response",
+      "source_sha256": "77f0728de901bd5142c2a6608d75bdd8ec767a78b78e345507ba4b5bdd5ee852",
+      "compiled": "Python helper, not Java",
+      "runtime": "Local hashes, changed/non-regular file rejection and CLI; no live collection or provenance proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-modulith",
+      "source_sha256": "e142d0576b9c483c33f51296b818e783dd6a335b2a635ac805e7390c236e2e6e",
+      "compiled": "Minimal fixture packages, not shipped examples",
+      "runtime": "Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-security-jwt",
+      "source_sha256": "4a50b262ae47bc8dd46d5271f0e026d8e969740b839329992d211796cf64a52c",
+      "compiled": "Templates, both trees",
+      "runtime": "Token/account rejection, authorization and real HTTP authentication",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "spring-security-review",
+      "source_sha256": "df6542a1d84383f2d570eb3463aef085225e4027aed9173fc4803ac27c961a99",
+      "compiled": "DocumentAccess, both trees",
+      "runtime": "Identity/scope rejection and scoped in-memory lookup; no HTTP chain or real SQL for this template",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "testing-pyramid",
+      "source_sha256": "d2296c6c69a3e175cbaa7da1734c2ab156c072d8d3dc8970bc82d5a4e901e3b3",
+      "compiled": "good-controller-test.java, both trees",
+      "runtime": "Real MVC slices: accepted write, anonymous denial, missing CSRF and invalid body; other inline/Testcontainers snippets still illustrative",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "transactional-patterns",
+      "source_sha256": "aa6f783875292ff9663682f39fa0c23bebfccdc4cb922d12e8381eaaf473c261",
+      "compiled": "No",
+      "runtime": "Fixture rollback only; no full skill-specific suite",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 3,
+      "skill": "webflux-reactive-patterns",
+      "source_sha256": "c2db676d12c42c376de54a9a7147ed0b05a52c451aa050e3c799b6902b0022e7",
+      "compiled": "good-reactive-service.java, both trees",
+      "runtime": "Reactor found/missing/error, timeout and cancellation; no HTTP/R2DBC/context propagation tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "agent-qa-browser-regression",
+      "source_sha256": "bf0fccfa38382203ec2bb75b5f7f6fc5920e4d67c3db6ae716020521ed7dcde8",
+      "compiled": "No Java shipped",
+      "runtime": "Response-level cases and illustrative plans; no live browser/provider execution",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "ai-observability",
+      "source_sha256": "ad6bba24292ea5241e45a513fc4bf0d62c10e1f03d166c1737d23a015f2bf761",
+      "compiled": "Advisor and metrics, both trees",
+      "runtime": "Async saturation, shutdown, writes and failure isolation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "api-contract-testing",
+      "source_sha256": "4ab3ef9e960e36a00a61dc93b082aac7ff5688cf6ee0f22f63e87ae7ae04aa5e",
+      "compiled": "Shipped YAML generates producer tests, both trees",
+      "runtime": "Contract 4.3.4 / 5.0.3: real MVC adapter, changed-status mutation rejection and local stub JAR; no deployed consumer or authentication proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "api-versioning",
+      "source_sha256": "7281e287cecdaf8697dd0ec4f6e6b668b79ff78510c2aba795b71617e839c35e",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "async-execution",
+      "source_sha256": "3e3d3f709d3a69e07a6d324547868c98c8c689f013a84b762fba10335586c8eb",
+      "compiled": "ReportTasks and executor configuration, both trees",
+      "runtime": "Proxy dispatch, thread-bound transaction isolation, failed futures and saturation rejection/recovery; no durable job recovery",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "configuration-properties",
+      "source_sha256": "490e2ad86bfd8f27025ab6238981909a3b8d0ce7b4850c79fc93c504e78e3b8e",
+      "compiled": "ClientProperties, both trees",
+      "runtime": "Valid and invalid startup configuration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "container-native-deployment",
+      "source_sha256": "00777be9319c144b277c43614553c51569e55b49414c1e88c29dd263779ab139",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "domain-driven-design",
+      "source_sha256": "5efc55173f66bb3e7a9894162c372b3ec609f04d363fa07e211f1388685c2182",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "event-driven-messaging",
+      "source_sha256": "d8a84b866feccfb21db71b2179116c76bb675089f7fbb491c6c5ed135072e00d",
+      "compiled": "good-consumer.java, both trees",
+      "runtime": "PostgreSQL duplicate/concurrent invocation and atomic rollback; embedded KRaft broker delivers duplicates through an adapter, bounded poison retry, DLT and committed offsets; no production serializer/schema or annotation wiring proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "flyway-migrations",
+      "source_sha256": "6ed50aa621ab9263433b9923897af82777cb637672464e793475382f7a991559",
+      "compiled": "SQL, not Java",
+      "runtime": "Shipped migration examples, concurrent index and documented baseline setting",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "hateoas",
+      "source_sha256": "f43e2c818f291f2108fa28178f2dcf0edad8fb1351f94a09632ac81e2d26845c",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "hexagonal-architecture",
+      "source_sha256": "42a88083c5460e051dee09ec9ad030411d3ffac4b753cded9dcc808af2f8cf04",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "http-interface-clients",
+      "source_sha256": "17aec56bd8c27196e5d7575ac5e162b17869e6d5f10b6e8fa46c0c26b98d78ec",
+      "compiled": "CatalogHttpClient, both trees",
+      "runtime": "Real stub HTTP server: transient/permanent status classification and read timeout",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "idempotency-patterns",
+      "source_sha256": "23b4c61de0ad0a0f568ddb498e1381eed1841c3729c7ac9dd070554d352520ca",
+      "compiled": "SQL, not Java",
+      "runtime": "Claim schema, contention, tenant isolation and rollback; not a payment workflow",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "java-supply-chain-security",
+      "source_sha256": "70cdc6ab9badc947ec2a3ddbaf800c68e60715d851fb2cdf071531d4bf00a5a5",
+      "compiled": "Python helper, not Java",
+      "runtime": "Offline CycloneDX inventory, malformed input, size/depth limits and CLI; no scanner/signature verification",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "jvm-diagnostics",
+      "source_sha256": "315c632dfbe34e3b5a845fe51486caec05a24e4bc849ed6a9051ca80a60556bc",
+      "compiled": "No Java shipped",
+      "runtime": "Synthetic scenarios; no live attach/profiling or tuning benchmark",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "layered-architecture",
+      "source_sha256": "f231fa896a9e5b0d74e47c447fd0c9fffcae322b0a4b24d58212c904d58cddf1",
+      "compiled": "CreateOrderRequest, both trees",
+      "runtime": "Bean Validation and HTTP validation; not the full architecture",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "mcp-server",
+      "source_sha256": "3147e9e54d13151deffea11fa5a972993f9c80db0178752dd4b04d416cbf48f9",
+      "compiled": "Boot 4 OrderMcpTools",
+      "runtime": "Compilation only; no protocol session tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "multi-module-maven",
+      "source_sha256": "68a93c8245d18ab81ac5676b116b3cde9198848522cf696943a5aad4cf693335",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "multi-tenancy",
+      "source_sha256": "603b3cc6d399d35327580f5fae4855641e935046c848efd0a0c18cda93f27b03",
+      "compiled": "Shared-schema templates, both trees",
+      "runtime": "PostgreSQL reads/writes, cache-key isolation, filter cleanup and pooled task propagation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "null-safety",
+      "source_sha256": "d14c3059da88305da77a4707f17fd6ab68e7b6356c70c6a22d4723d80ad22787",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "oauth2-resource-server",
+      "source_sha256": "90f131acf0dd5d6311883702a00a4a7d1629891a486f23b26ab8f5c427a35116",
+      "compiled": "Config, extractor and identity, both trees",
+      "runtime": "Signed-token issuer/audience/expiry rejection, missing scopes and email-independent account mapping",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "openapi-first",
+      "source_sha256": "e489a672a1e3e206581188aaa00edc123f0c7affc4d1aaa5d84ca28055f0b43a",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "problem-details-rfc9457",
+      "source_sha256": "76c0ea6235db7cbdef40bb765e0df76f62c04756fe78b169ac43873118915906",
+      "compiled": "Handler, both trees",
+      "runtime": "Selected HTTP error contracts",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "production-observability",
+      "source_sha256": "213188b2119e93186c47b907c1c6cd5bbe2a2c2fce80fb13f72e5424374ede0b",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "resilience-retry",
+      "source_sha256": "e13751b39e06de62ac2c5a5220e5e686b4c0e201e0666e11b76cdb1139f52474",
+      "compiled": "CatalogRetryService, both trees",
+      "runtime": "Real proxies: recovery, exhaustion, permanent errors and interruption",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "rest-api-conventions",
+      "source_sha256": "d1302e38d0b2fab0a47b85b4e93afda3dbf10e8bee01d096e8de5dd2a2f5a74b",
+      "compiled": "Envelope, page DTO and handler, both trees",
+      "runtime": "Pagination, HTTP errors and fixture create/retrieve",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "scheduled-tasks",
+      "source_sha256": "db61a3bee8c1b895c74c8cd18d5dbf8c466c9426e0af5bef238e2ebf84d5db72",
+      "compiled": "StaleOrderSchedule, both trees",
+      "runtime": "Disabled/configured cron registration, next-fire calculation and bounded adapter; no distributed scheduler or lease implementation",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "secure-file-storage",
+      "source_sha256": "5bf6194a4b311213b9f13b437afa860e255829843dc1dedd1dae87dcc2845b4c",
+      "compiled": "UploadPolicy, both trees",
+      "runtime": "Measured stream limits, empty input, owner/tenant denial and READY-state access; no HTTP multipart, object store, scanner or signed-URL integration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "security-audit-logging",
+      "source_sha256": "8bc6e079d51d9b569ab87ddf132651394edf0ea0ce48d8a247fce0a4307ddab7",
+      "compiled": "SecurityAuditRecord, both trees",
+      "runtime": "Typed fields, identity requirements and correlation validation; no sink/outbox integration",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-ai-integration",
+      "source_sha256": "dfc5b7e0ca1bb67b4ec0ea6be70d8c120ed21a1ba4e09f19e463f69816bf889a",
+      "compiled": "No",
+      "runtime": "No provider or conversation tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-ai-security",
+      "source_sha256": "30fa9a92164cb982fb68e386d32d8d13176c5a99cc2b7510a1c9fe8559ef88bd",
+      "compiled": "DocumentReadTool, both trees",
+      "runtime": "Scoped in-memory reads, argument validation, concurrent call budget and output limits; no model/adapter tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-batch",
+      "source_sha256": "c0cd586bd964c2a60c52cd8cc3d1cef5c3e2b41935043d7ae174f056d773af0d",
+      "compiled": "No shipped templates",
+      "runtime": "Equivalent two-step tasklet fixture: H2 JDBC metadata, rollback, same-instance restart and completed-instance rejection; no chunk/JPA reader or crash-recovery tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-boot-migration",
+      "source_sha256": "b8aba140c4c60f10e6f8e0c983aec7a7740ba2480a3557e54c62ef43fbbdf44e",
+      "compiled": "No",
+      "runtime": "No generated application migration tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-boot-scaffolding",
+      "source_sha256": "3023dfd36f33a965c3a177509e8e1df53cb21586775c6acff9f3d8220d68ac52",
+      "compiled": "No generator shipped",
+      "runtime": "Synthetic scenarios; no live Initializr-generated application verification",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-boot-verification",
+      "source_sha256": "42e313873ecd79c4b21fca0c05d6f565fcd1eed6da5b20cb58bb45b719ec265e",
+      "compiled": "No runner shipped",
+      "runtime": "Synthetic scenarios; no proof of an arbitrary application's readiness",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-cloud-gateway",
+      "source_sha256": "6d1e92c1303a73777a4942f1b165f23e1bb4fc9596af5578309b6d3e99978141",
+      "compiled": "No",
+      "runtime": "No",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-data-jpa",
+      "source_sha256": "cc0637f1799dfb399062810cf6e68fd39c4bdc808aa03a1d6e68bebebb1ed815",
+      "compiled": "No",
+      "runtime": "Fixture entity checks mappings, versioning and rollback; not every shipped snippet",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-data-redis",
+      "source_sha256": "35c61bfca844142b7291d1ca68553fc67b11b03cc3a6db6aa969c3c1b27b246d",
+      "compiled": "Config, coalescing manager, optional lookup and atomic limiter, both trees",
+      "runtime": "Redis 7.4: concurrent loads, TTL, serialization, transaction callbacks, concurrent admission and fixed-window expiry; injected outage failures and real recovered reads",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-incident-response",
+      "source_sha256": "f04e7cf486f512511864bb6c8fb0825230e11076cfc26e49a096a0556e722b0f",
+      "compiled": "Python helper, not Java",
+      "runtime": "Local hashes, changed/non-regular file rejection and CLI; no live collection or provenance proof",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-modulith",
+      "source_sha256": "20468403f343dd6a0860ac58f9859b3f3673fef2290cc5d9d7bf5b8c4928ba72",
+      "compiled": "Minimal fixture packages, not shipped examples",
+      "runtime": "Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-security-jwt",
+      "source_sha256": "101bc76278a9e1bfa2e626408d70a2cfb76d9e5813b21c480ded4d9dc016a4b9",
+      "compiled": "Templates, both trees",
+      "runtime": "Token/account rejection, authorization and real HTTP authentication",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "spring-security-review",
+      "source_sha256": "e487b48c9c4f4986504efb068e18b8c1ccc32e0529b9ad6e3ea50168cf1deb8c",
+      "compiled": "DocumentAccess, both trees",
+      "runtime": "Identity/scope rejection and scoped in-memory lookup; no HTTP chain or real SQL for this template",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "testing-pyramid",
+      "source_sha256": "64148c2ea8f90b9625961b28dcaf51ec036cdddbdec1fb2db52768914252b244",
+      "compiled": "good-controller-test.java, both trees",
+      "runtime": "Real MVC slices: accepted write, anonymous denial, missing CSRF and invalid body; other inline/Testcontainers snippets still illustrative",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "transactional-patterns",
+      "source_sha256": "a4d84a3faf42fd9df0d6b24e6b54ada6abcbcf40b8689b8244af164ff87fbee0",
+      "compiled": "No",
+      "runtime": "Fixture rollback only; no full skill-specific suite",
+      "evidence": "verification/MATRIX.md"
+    },
+    {
+      "boot": 4,
+      "skill": "webflux-reactive-patterns",
+      "source_sha256": "792aad9c73bab796c4b8f8494f1b3490b3c9a9a476d82d976cffebc1930d56c3",
+      "compiled": "good-reactive-service.java, both trees",
+      "runtime": "Reactor found/missing/error, timeout and cancellation; no HTTP/R2DBC/context propagation tests",
+      "evidence": "verification/MATRIX.md"
+    }
+  ]
+}

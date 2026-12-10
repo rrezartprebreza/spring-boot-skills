@@ -1,0 +1,85 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+import re
+import xml.etree.ElementTree as ET
+import yaml
+
+import catalog_maintenance
+import package_release
+
+
+class ReleaseToolsTest(unittest.TestCase):
+    def test_inventory_baselines_match_fixture_poms(self):
+        root = package_release.ROOT
+        record = catalog_maintenance.check(root)
+        ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+        for fixture in ("behavior", "ai", "security", "workflows", "contracts"):
+            pom = ET.parse(root / f"verification/{fixture}/pom.xml").getroot()
+            self.assertEqual(pom.findtext("m:properties/m:boot.version", namespaces=ns), record["baselines"]["4"]["boot"])
+            boot3 = next(p for p in pom.findall("m:profiles/m:profile", ns) if p.findtext("m:id", namespaces=ns) == "boot3")
+            self.assertEqual(boot3.findtext("m:properties/m:boot.version", namespaces=ns), record["baselines"]["3"]["boot"])
+
+    def test_workflows_pin_actions_and_release_requires_manual_main_run(self):
+        root = package_release.ROOT
+        for path in (root / ".github/workflows").glob("*.yml"):
+            workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+            for job in workflow["jobs"].values():
+                for step in job.get("steps", []):
+                    if "uses" in step:
+                        self.assertRegex(step["uses"], r"^[\w.-]+/[\w.-]+@[a-f0-9]{40}$")
+        release = yaml.load((root / ".github/workflows/release.yml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(release["on"]), {"workflow_dispatch"})
+        self.assertEqual(release["jobs"]["package"]["if"], "github.ref == 'refs/heads/main'")
+
+    def test_inventory_has_both_versions_and_detects_content_drift(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "verification").mkdir()
+            (root / "verification/MATRIX.md").write_text("| sample | No | No |\n")
+            for boot in (3, 4):
+                skill = root / f"skills/spring-boot-{boot}/sample"
+                skill.mkdir(parents=True)
+                (skill / "SKILL.md").write_text("Original")
+            entries = catalog_maintenance.inventory(root)
+            self.assertEqual([item["boot"] for item in entries], [3, 4])
+            (root / "verification/compatibility.json").write_text(json.dumps({
+                "inventory_reviewed_on": "2026-12-10", "skills": entries}))
+            catalog_maintenance.check(root)
+            (skill / "SKILL.md").write_text("Changed")
+            with self.assertRaisesRegex(ValueError, "drift"):
+                catalog_maintenance.check(root)
+
+    def test_archives_are_reproducible_and_do_not_mix_boot_trees(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first, second = Path(folder) / "first", Path(folder) / "second"
+            self.assertEqual(package_release.package("1.7.0", first), package_release.package("1.7.0", second))
+            for boot in (3, 4):
+                with zipfile.ZipFile(first / f"spring-boot-{boot}-skills-1.7.0.zip") as archive:
+                    names = archive.namelist()
+                    self.assertIn(f"skills/spring-boot-{boot}/secure-file-storage/SKILL.md", names)
+                    self.assertIn(f"skills/spring-boot-{boot}/api-contract-testing/SKILL.md", names)
+                    self.assertFalse(any(f"skills/spring-boot-{7-boot}/" in name for name in names))
+                    self.assertFalse(any("results/" in name or "__pycache__" in name for name in names))
+
+    def test_mismatched_versions_are_rejected_before_output(self):
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "output"
+            with self.assertRaises(ValueError):
+                package_release.package("9.9.9", output)
+            self.assertFalse(output.exists())
+
+    def test_symlinked_skill_content_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            base = root / "skills/spring-boot-3/sample"
+            base.mkdir(parents=True)
+            (base / "linked").symlink_to(root / "outside")
+            with self.assertRaisesRegex(ValueError, "symlink"):
+                package_release.release_files(root, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()
