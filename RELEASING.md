@@ -13,7 +13,8 @@ Do not tag or publish unmerged work. Branch pushes do not trigger publication.
 4. Run the **Publish release** workflow from `main`, providing that exact tag. It rejects
    tags not on main, verifies matching versions and successful main CI, and builds archives
    plus SHA-256 checksums. It creates a draft GitHub release for final review.
-5. Inspect the draft assets/notes and publish manually. This does not submit either package
+5. Review archive filenames and contents for credentials, private data and unintended local
+   files, as well as the draft notes, before sharing or publishing manually. This does not submit either package
    to a third-party marketplace directory or change its approval state.
 
 Build candidate archives locally without publishing:
@@ -24,8 +25,12 @@ python3 scripts/package_release.py --version 1.7.0 --output dist
 
 Each version-specific ZIP contains the matching skill tree, project templates, specialist
 definitions and repository guides. Archives are for direct installation; they are not
-native marketplace bundles. Symlinks, generated build output, credentials and local
-evaluation transcripts are excluded. SHA256SUMS detects corruption, not publisher identity.
+native marketplace bundles. Source symlinks are rejected. Directories named `target`,
+`results` or `__pycache__` inside the selected trees, and `.pyc` files, are excluded.
+The packager is not a secret scanner: other regular files under the selected trees,
+including untracked `.env` files, can enter an archive. Build from a clean checkout and
+review archive filenames and contents before sharing any candidate or draft release.
+SHA256SUMS detects corruption, not publisher identity.
 
 ## User upgrades
 

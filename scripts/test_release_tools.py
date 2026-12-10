@@ -99,6 +99,57 @@ class ReleaseToolsTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "symlink"):
                 package_release.release_files(root, 3)
 
+    def test_explicit_sources_and_tree_ancestors_reject_symlinks(self):
+        """Reject links in listed guides and in every selected tree's ancestor chain."""
+        for relative in ("README.md", "verification/MATRIX.md", "verification",
+                         "skills", "templates", "specialists"):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder) / "checkout"
+                link = root / relative
+                link.parent.mkdir(parents=True)
+                target = Path(folder) / "outside"
+                if relative.endswith(".md"):
+                    target.write_text("Must not be packaged")
+                else:
+                    target.mkdir()
+                link.symlink_to(target)
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    package_release.release_files(root, 3)
+
+    def test_manifest_symlinks_are_rejected_before_output(self):
+        """Manifest reads must obey the same source boundary as archive payloads."""
+        for relative in ("plugins", "plugins/spring-boot-3-skills/.codex-plugin/plugin.json"):
+            with self.subTest(relative=relative), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder) / "checkout"
+                link = root / relative
+                link.parent.mkdir(parents=True)
+                target = Path(folder) / "outside"
+                target.write_text('{"version": "1.7.0"}')
+                link.symlink_to(target)
+                output = Path(folder) / "dist"
+                with self.assertRaisesRegex(ValueError, "symlink"):
+                    package_release.package("1.7.0", output, root)
+                self.assertFalse(output.exists())
+
+    def test_archive_exclusions_are_relative_to_checkout(self):
+        """Checkout directory names must not remove distributable skill files."""
+        for parent in ("results", "target", "__pycache__"):
+            with self.subTest(parent=parent), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder) / parent / "checkout"
+                expected = set()
+                for tree in ("skills/spring-boot-3", "templates/spring-boot-3", "specialists"):
+                    base = root / tree
+                    base.mkdir(parents=True)
+                    (base / "guide.md").write_text("Included")
+                    expected.add(f"{tree}/guide.md")
+                    for excluded in ("results", "target", "__pycache__"):
+                        (base / excluded).mkdir()
+                        (base / excluded / "private.txt").write_text("Excluded")
+                    (base / "cached.pyc").write_bytes(b"Excluded")
+                selected = {p.relative_to(root).as_posix() for p in package_release.release_files(root, 3)}
+                self.assertTrue(expected.issubset(selected))
+                self.assertFalse(any(p.endswith(("private.txt", ".pyc")) for p in selected))
+
 
 if __name__ == "__main__":
     unittest.main()
