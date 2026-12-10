@@ -127,7 +127,8 @@ jobs:
           TEST_DATABASE_URL: jdbc:postgresql://localhost:5432/skills
         run: mvn --batch-mode --no-transfer-progress -f verification/workflows/pom.xml -P${{ matrix.boot }} -Dmaven.compiler.release=${{ matrix.java }} test
       - name: Test shipped API contracts, file guards and secured MVC slices
-        run: mvn --batch-mode --no-transfer-progress -f verification/contracts/pom.xml -P${{ matrix.boot }} -Dmaven.compiler.release=${{ matrix.java }} verify
+        # Cold resolution catches plugin classloader failures hidden by the shared Maven cache.
+        run: mvn --batch-mode --no-transfer-progress -f verification/contracts/pom.xml -P${{ matrix.boot }} -Dmaven.compiler.release=${{ matrix.java }} -Dmaven.repo.local="${{ runner.temp }}/contract-repository" clean verify
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

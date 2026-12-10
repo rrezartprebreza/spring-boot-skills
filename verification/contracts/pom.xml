@@ -27,6 +27,11 @@
       <execution><id>shipped-slice</id><phase>generate-test-sources</phase><goals><goal>add-test-source</goal></goals><configuration><sources><source>${project.basedir}/../../skills/spring-boot-${boot.major}/testing-pyramid/examples</source></sources></configuration></execution>
     </executions></plugin>
     <plugin><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-contract-maven-plugin</artifactId><version>${contract.version}</version>
+      <!-- Resolver 1.9.26/27 share incompatible AuthCache instances across Maven realms.
+           Remove this plugin-only pin once Contract ships the fix for apache/maven-resolver#1919. -->
+      <dependencies><dependency>
+        <groupId>org.apache.maven.resolver</groupId><artifactId>maven-resolver-transport-http</artifactId><version>1.9.25</version>
+      </dependency></dependencies>
       <configuration><baseClassForTests>example.contract.ContractBase</baseClassForTests><basePackageForTests>example.generated</basePackageForTests><testFramework>JUNIT5</testFramework><contractsDirectory>${project.basedir}/../../skills/spring-boot-${boot.major}/api-contract-testing/examples</contractsDirectory><failOnNoContracts>true</failOnNoContracts></configuration>
       <executions><execution><goals><goal>generateTests</goal><goal>convert</goal><goal>generateStubs</goal></goals></execution></executions>
     </plugin>

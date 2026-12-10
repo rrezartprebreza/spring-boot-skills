@@ -12,6 +12,25 @@ import package_release
 
 
 class ReleaseToolsTest(unittest.TestCase):
+    def test_contract_packaging_avoids_resolver_cache_regression(self):
+        """Keep the temporary transport workaround and cold-cache packaging check together."""
+        root = package_release.ROOT
+        ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+        pom = ET.parse(root / "verification/contracts/pom.xml").getroot()
+        plugin = next(p for p in pom.findall("m:build/m:plugins/m:plugin", ns)
+                      if p.findtext("m:artifactId", namespaces=ns) == "spring-cloud-contract-maven-plugin")
+        transport = next(d for d in plugin.findall("m:dependencies/m:dependency", ns)
+                         if d.findtext("m:artifactId", namespaces=ns) == "maven-resolver-transport-http")
+        self.assertEqual(transport.findtext("m:version", namespaces=ns), "1.9.25")
+        self.assertEqual({g.text for g in plugin.findall("m:executions/m:execution/m:goals/m:goal", ns)},
+                         {"generateTests", "convert", "generateStubs"})
+        workflow = yaml.load((root / ".github/workflows/validate.yml").read_text(), Loader=yaml.BaseLoader)
+        command = next(step["run"] for step in workflow["jobs"]["behavior"]["steps"]
+                       if "verification/contracts/pom.xml" in step.get("run", ""))
+        self.assertIn('-Dmaven.repo.local="${{ runner.temp }}/contract-repository"', command)
+        self.assertTrue(command.endswith("clean verify"))
+        self.assertNotIn("skip", command.lower())
+
     def test_inventory_baselines_match_fixture_poms(self):
         root = package_release.ROOT
         record = catalog_maintenance.check(root)
