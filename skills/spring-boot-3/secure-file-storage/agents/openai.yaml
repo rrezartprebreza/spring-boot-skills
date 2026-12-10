@@ -1,0 +1,4 @@
+interface:
+  display_name: "Secure File Storage (Boot 3)"
+  short_description: "Bound uploads and authorize private file access"
+  default_prompt: "Use $secure-file-storage for this Spring Boot 3 task, preserving existing contracts and authorization."

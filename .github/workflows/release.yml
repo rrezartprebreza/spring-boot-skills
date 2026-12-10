@@ -1,0 +1,56 @@
+name: Publish release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing reviewed annotated tag, for example v1.7.0'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reviewed main tag and successful CI
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          test "$(git cat-file -t "refs/tags/$RELEASE_TAG")" = tag
+          sha=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main
+          for workflow in validate.yml website.yml; do
+            result=$(gh run list --workflow "$workflow" --branch main --event push --commit "$sha" --json conclusion --jq '.[0].conclusion')
+            test "$result" = success
+          done
+          git checkout --detach "$sha"
+          if grep -F "## ${RELEASE_TAG#v} - Unreleased" CHANGELOG.md; then
+            echo 'Finalize the release date before publishing.' >&2
+            exit 1
+          fi
+          printf 'RELEASE_VERSION=%s\n' "${RELEASE_TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.13'
+      - name: Validate and package approved sources
+        run: |
+          python3 -m pip install -r scripts/requirements.txt
+          python3 scripts/validate_repository.py
+          python3 scripts/catalog_maintenance.py
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/package_release.py --version "$RELEASE_VERSION" --output dist
+      - name: Create draft for final maintainer review
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS --verify-tag --draft --title "$RELEASE_TAG" --notes-file CHANGELOG.md

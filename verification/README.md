@@ -79,7 +79,9 @@ mvn -f verification/workflows/pom.xml -Pboot4 clean test
   Virtual time avoids real sleeps. They do not start a WebFlux server or R2DBC connection.
 - Message tests use PostgreSQL unique claims and the consumer's real TransactionTemplate;
   duplicate and concurrent calls apply one effect, while a failure rolls back claim and effect.
-  No Kafka broker runs: serialization, offset acknowledgement, listener wiring and DLT remain unverified.
+  A separate embedded KRaft broker test delivers records through a programmatic adapter to
+  the shipped consumer, checks bounded poison retry, DLT publication and committed offsets.
+  Its fixture wire format does not verify production JSON/schema or @KafkaListener discovery.
 - Batch fixtures use version-specific APIs with isolated H2 JDBC job metadata. They prove
   failed-step rollback and restart with the same identifying parameters, retained completed
   steps and completed-instance rejection. These are equivalent tasklet fixtures, not compilation
@@ -90,6 +92,29 @@ mvn -f verification/workflows/pom.xml -Pboot4 clean test
 
 Missing PostgreSQL fails the suite rather than silently skipping it. Only randomly named
 schemas created by these tests are removed. Keep the fixture away from shared/production data.
+
+## API contracts, upload guards and secured MVC slices
+
+```sh
+mvn -f verification/contracts/pom.xml -Pboot3 clean verify
+mvn -f verification/contracts/pom.xml -Pboot4 clean verify
+```
+
+Contract 4.3.4 / 5.0.3 generates producer assertions directly from each shipped YAML contract
+and creates a local stub JAR. A changed-status provider is rejected by the actual generated
+assertions. No remote artifact repository or deployed consumer is used. The fixture compiles
+the shipped UploadPolicy and tests measured byte bounds and owner/tenant/lifecycle access.
+It also compiles and runs the shipped controller slice example with version-correct MVC
+and security test dependencies. Boot 4 requires the dedicated security test starter for
+these secured slice checks. Application fixtures are minimal and explicitly checked in.
+
+The compatibility inventory fingerprints each skill and its supporting files against its
+documented coverage. Regenerate it after reviewing a change with
+`python3 scripts/catalog_maintenance.py --write --date YYYY-MM-DD`. An inventory timestamp
+is not a runtime verification date; executable results are recorded separately in RUNS.md.
+Weekly CI reruns pinned baselines. Manual workflow inputs can check exact candidate Boot
+versions without changing committed dependencies; candidate success does not expand every
+integration's support claim automatically.
 
 ## AI audit verification
 

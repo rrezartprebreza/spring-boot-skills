@@ -81,6 +81,8 @@ def main():
     parser.add_argument("--agent", choices=["claude", "codex"])
     parser.add_argument("--executable", help="Optional absolute CLI path")
     parser.add_argument("--model", help="Record and select a specific model for reproducibility")
+    parser.add_argument("--require-clean", action="store_true", help="Refuse uncommitted inputs and require an explicit model")
+    parser.add_argument("--isolated-config", action="store_true", help="Codex only: ignore user config (requires a client supporting --ignore-user-config)")
     parser.add_argument("--case", help="Case ID; omit to collect all cases")
     parser.add_argument("--context", choices=["skills", "baseline"], default="skills",
                         help="Supply repository references (default) or only the user request")
@@ -101,6 +103,10 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True))
+    if args.require_clean and (dirty or not args.model):
+        parser.error("--require-clean needs a clean revision and explicit --model")
+    if args.isolated_config and args.agent != "codex":
+        parser.error("--isolated-config is currently implemented only for Codex")
     version = subprocess.run([executable, "--version"], capture_output=True, text=True, check=True).stdout.strip()
     for case in selected:
         prompt = prompt_for(case, args.context)
@@ -111,6 +117,8 @@ def main():
                 response = Path(directory) / "response.txt"
                 command = [executable, "exec", "--sandbox", "read-only", "--ephemeral",
                            "--skip-git-repo-check", "--output-last-message", str(response), "-"]
+                if args.isolated_config:
+                    command += ["--ignore-user-config"]
             else:
                 command = [executable, "-p", "--tools", "", "--output-format", "text"]
             if args.model:
@@ -125,6 +133,7 @@ def main():
         record.update({"case": case["id"], "context": args.context,
                        "agent": args.agent, "model": args.model or "CLI default",
                        "cli_version": version, "revision": revision, "dirty_worktree": dirty,
+                       "isolated_user_config": args.isolated_config,
                        "prompt": prompt, "review_status": "unreviewed", "criteria": case["criteria"]})
         prefix.with_suffix(".json").write_text(json.dumps(record, indent=2) + "\n")
         print(f"{case['id']}: saved {prefix.with_suffix('.json')}", flush=True)

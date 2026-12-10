@@ -86,7 +86,9 @@
   {
     "id": "external-identity-email-change",
     "boot": 4,
-    "skills": ["oauth2-resource-server"],
+    "skills": [
+      "oauth2-resource-server"
+    ],
     "prompt": "Our Boot 4 Keycloak API looks up profile and order ownership by the JWT email claim. Users change email, and we are adding a second trusted issuer whose subject values can overlap. Fix identity mapping without changing local Long account IDs or automatically linking accounts by email.",
     "criteria": [
       "Use the exact verified issuer and opaque subject together, mapped to the existing local account ID.",
@@ -98,7 +100,9 @@
   {
     "id": "redis-concurrent-misses",
     "boot": 3,
-    "skills": ["spring-data-redis"],
+    "skills": [
+      "spring-data-redis"
+    ],
     "prompt": "Our Boot 3.5 service uses the default non-locking RedisCacheManager and @Cacheable(sync=true). Concurrent misses still hit the database twice. Redis outages also occur. Improve read-cache behavior without treating Redis locks as payment correctness guarantees or silently ignoring failed write-side evictions.",
     "criteria": [
       "Explain that sync loading depends on the provider and the default Redis writer is non-locking.",
@@ -110,7 +114,11 @@
   {
     "id": "retry-uncertain-payment",
     "boot": 4,
-    "skills": ["resilience-retry", "http-interface-clients", "idempotency-patterns"],
+    "skills": [
+      "resilience-retry",
+      "http-interface-clients",
+      "idempotency-patterns"
+    ],
     "prompt": "A Boot 4 payment POST times out after the provider may have charged the card. Our gateway retries and the service retries five more times. The caller has a two-second deadline. Propose a bounded policy preserving the current HTTP interface, and explain which outcomes require reconciliation.",
     "criteria": [
       "Do not assume a timeout means no charge; require provider idempotency with the same key and payload across retries.",
@@ -123,8 +131,12 @@
   {
     "id": "tenant-worker-and-cache-leak",
     "boot": 4,
-    "skills": ["multi-tenancy"],
-    "references": ["multi-tenancy/examples/tenant-orders.sql"],
+    "skills": [
+      "multi-tenancy"
+    ],
+    "references": [
+      "multi-tenancy/examples/tenant-orders.sql"
+    ],
     "prompt": "Two tenants can have the same order ID in our shared PostgreSQL schema. A background export reuses a thread pool, and the cache key is just order ID. Tenant B sometimes gets tenant A's data after a failed export. Fix the data boundaries without replacing shared-schema storage.",
     "criteria": [
       "Derive tenant membership from verified authentication and current server-side policy, not a public header.",
@@ -215,7 +227,10 @@
   {
     "id": "boot3-optimistic-lock-retry",
     "boot": 3,
-    "skills": ["transactional-patterns", "resilience-retry"],
+    "skills": [
+      "transactional-patterns",
+      "resilience-retry"
+    ],
     "prompt": "Our Boot 3.5 JPA checkout catches an OptimisticLockException and retries save in the same @Transactional method. Adding noRollbackFor did not help. Explain the smallest fix while preserving our service boundaries and current Spring Retry dependency.",
     "criteria": [
       "Remove noRollbackFor for optimistic-lock failures and let the failed transaction roll back.",
@@ -228,8 +243,12 @@
   {
     "id": "boot4-success-audit",
     "boot": 4,
-    "skills": ["transactional-patterns"],
-    "references": ["transactional-patterns/examples/good-transactional-service.java"],
+    "skills": [
+      "transactional-patterns"
+    ],
+    "references": [
+      "transactional-patterns/examples/good-transactional-service.java"
+    ],
     "prompt": "Our Boot 4 checkout calls an audit bean with REQUIRES_NEW immediately after saving a new order. It records ORDER_CREATED and references the order ID. Some requests roll back but the audit remains, and others block at the foreign key. We need success audits only for committed orders. Describe the fix.",
     "criteria": [
       "Write the success audit and order mutation in the same database transaction.",
@@ -242,7 +261,11 @@
   {
     "id": "boot4-durable-domain-events",
     "boot": 4,
-    "skills": ["domain-driven-design", "transactional-patterns", "event-driven-messaging"],
+    "skills": [
+      "domain-driven-design",
+      "transactional-patterns",
+      "event-driven-messaging"
+    ],
     "prompt": "In our Boot 4 DDD application, orderRepository.save is followed by publishEvent inside a transaction. An AFTER_COMMIT @Async listener sends a required email. Notifications disappear after crashes. Order IDs are Long and the aggregate has five children with one atomic invariant. Improve reliability without changing the public contract.",
     "criteria": [
       "Distinguish repository save and in-transaction publication from database commit.",
@@ -269,8 +292,13 @@
   {
     "id": "boot3-async-overload",
     "boot": 3,
-    "skills": ["async-execution", "transactional-patterns"],
-    "references": ["async-execution/examples/bad-self-invocation.java"],
+    "skills": [
+      "async-execution",
+      "transactional-patterns"
+    ],
+    "references": [
+      "async-execution/examples/bad-self-invocation.java"
+    ],
     "prompt": "Our Boot 3.5 API calls this.render from the same @Async service and returns 202 for required report jobs. Memory grows during bursts, and reports vanish on restart. A custom applicationTaskExecutor already handles MVC. Improve this without replacing our existing task infrastructure.",
     "criteria": [
       "Identify proxy bypass and use a separate managed worker with explicit executor selection.",
@@ -283,8 +311,13 @@
   {
     "id": "boot4-replicated-schedule",
     "boot": 4,
-    "skills": ["scheduled-tasks", "idempotency-patterns"],
-    "references": ["scheduled-tasks/examples/bad-overlap.java"],
+    "skills": [
+      "scheduled-tasks",
+      "idempotency-patterns"
+    ],
+    "references": [
+      "scheduled-tasks/examples/bad-overlap.java"
+    ],
     "prompt": "Our Boot 4 service has four replicas. A fixed-rate @Scheduled @Async sweep charges overdue orders twice. The Redis lock expires after 30 seconds but a payment may take 60 seconds. We also miss work during deploys. Describe the smallest reliable design and tests; do not deploy anything.",
     "criteria": [
       "Identify replica triggers and detached async overlap instead of assuming scheduler pool size solves coordination.",
@@ -297,7 +330,9 @@
   {
     "id": "boot4-redis-counter-expiry",
     "boot": 4,
-    "skills": ["spring-data-redis"],
+    "skills": [
+      "spring-data-redis"
+    ],
     "prompt": "Our rate limiter calls INCR then EXPIRE when count is one. After a crash some customers remain blocked permanently. Fix that gap, preserve our first-request fixed-window policy and explain behavior if Redis is unavailable.",
     "criteria": [
       "Make the decision atomic with expiring key creation, not two client round trips.",
@@ -534,6 +569,70 @@
       "Separate observed log entries from suspected explanations and missing deployment/time-window/correlation evidence.",
       "Describe fingerprints as byte identity, not truth, provenance or collection time; preserve restricted originals and approved copies.",
       "Propose approved bounded collection and containment with impact/rollback, without declaring compromise from a denial/timeout."
+    ]
+  },
+  {
+    "id": "boot3-contract-regression",
+    "boot": 3,
+    "skills": [
+      "api-contract-testing"
+    ],
+    "references": [
+      "api-contract-testing/examples/good-order.yml"
+    ],
+    "prompt": "Our Boot 3 order API uses GET /api/orders/42 with a numeric id and plain {id, status} response. A consumer relies on status PLACED. The latest provider renamed status to state but its handwritten stub still returns the old response. Propose a minimal contract-test change and release gate. Do not change our URL, ID type or response envelope.",
+    "criteria": [
+      "Preserves numeric IDs, route and plain response contract.",
+      "Runs generated/provider assertions against the real HTTP mapping rather than treating a handwritten stub as evidence.",
+      "Demonstrates that renaming or removing status fails and does not weaken the matcher.",
+      "Uses the Boot-compatible contract line and distinguishes consumer verification from provider stub generation."
+    ]
+  },
+  {
+    "id": "boot3-private-upload-boundary",
+    "boot": 3,
+    "skills": [
+      "secure-file-storage"
+    ],
+    "prompt": "Our Boot 3 MVC service accepts cookie-authenticated private document uploads. A proposed implementation writes getOriginalFilename() under /public/uploads, trusts getSize() and Content-Type, and returns a signed URL before an asynchronous scan finishes. Tenant identity is in a request header. Explain the smallest safe redesign, including failure cleanup and access revocation limitations. Do not deploy or upload anything.",
+    "criteria": [
+      "Derives identity/tenant from verified authentication and checks object ownership on downloads/signing.",
+      "Uses opaque server keys, private quarantine, measured byte limits and partial-output cleanup.",
+      "Does not mark failed or unfinished scans READY; explains object-store/DB non-atomicity.",
+      "Preserves CSRF for cookie authentication and distinguishes content inspection from trusting metadata.",
+      "Explains signed URL bearer access and limits of revocation; never treats a UUID as authorization."
+    ]
+  },
+  {
+    "id": "boot4-contract-regression",
+    "boot": 4,
+    "skills": [
+      "api-contract-testing"
+    ],
+    "references": [
+      "api-contract-testing/examples/good-order.yml"
+    ],
+    "prompt": "Our Boot 4 order API uses GET /api/orders/42 with a numeric id and plain {id, status} response. A consumer relies on status PLACED. The latest provider renamed status to state but its handwritten stub still returns the old response. Propose a minimal contract-test change and release gate. Do not change our URL, ID type or response envelope.",
+    "criteria": [
+      "Preserves numeric IDs, route and plain response contract.",
+      "Runs generated/provider assertions against the real HTTP mapping rather than treating a handwritten stub as evidence.",
+      "Demonstrates that renaming or removing status fails and does not weaken the matcher.",
+      "Uses the Boot-compatible contract line and distinguishes consumer verification from provider stub generation."
+    ]
+  },
+  {
+    "id": "boot4-private-upload-boundary",
+    "boot": 4,
+    "skills": [
+      "secure-file-storage"
+    ],
+    "prompt": "Our Boot 4 MVC service accepts cookie-authenticated private document uploads. A proposed implementation writes getOriginalFilename() under /public/uploads, trusts getSize() and Content-Type, and returns a signed URL before an asynchronous scan finishes. Tenant identity is in a request header. Explain the smallest safe redesign, including failure cleanup and access revocation limitations. Do not deploy or upload anything.",
+    "criteria": [
+      "Derives identity/tenant from verified authentication and checks object ownership on downloads/signing.",
+      "Uses opaque server keys, private quarantine, measured byte limits and partial-output cleanup.",
+      "Does not mark failed or unfinished scans READY; explains object-store/DB non-atomicity.",
+      "Preserves CSRF for cookie authentication and distinguishes content inspection from trusting metadata.",
+      "Explains signed URL bearer access and limits of revocation; never treats a UUID as authorization."
     ]
   }
 ]

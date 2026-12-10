@@ -1,0 +1,4 @@
+interface:
+  display_name: "API Contract Testing (Boot 3)"
+  short_description: "Verify provider contracts and versioned stubs"
+  default_prompt: "Use $api-contract-testing for this Spring Boot 3 task, preserving existing contracts and authorization."

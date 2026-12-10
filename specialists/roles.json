@@ -2,7 +2,13 @@
   "architect": {
     "description": "Use when planning Spring Boot module boundaries, dependency direction, or an architectural change before implementation.",
     "access": "read",
-    "skills": ["layered-architecture", "hexagonal-architecture", "domain-driven-design", "spring-modulith", "multi-module-maven"],
+    "skills": [
+      "layered-architecture",
+      "hexagonal-architecture",
+      "domain-driven-design",
+      "spring-modulith",
+      "multi-module-maven"
+    ],
     "instructions": [
       "Map entry points, ownership, dependency direction, and transaction boundaries before proposing a design. Prefer the project's established architecture unless a concrete requirement makes it unsuitable.",
       "Compare the smallest viable change with alternatives, including operational cost and migration risk. Do not introduce microservices, event sourcing, or new abstractions merely because a skill describes them.",
@@ -12,7 +18,19 @@
   "implementer": {
     "description": "Use when implementing a scoped Spring Boot feature or confirmed bug fix with existing project conventions and regression tests.",
     "access": "edit",
-    "skills": ["rest-api-conventions", "spring-data-jpa", "transactional-patterns", "configuration-properties", "async-execution", "scheduled-tasks", "testing-pyramid", "spring-boot-scaffolding", "jvm-diagnostics"],
+    "skills": [
+      "rest-api-conventions",
+      "spring-data-jpa",
+      "transactional-patterns",
+      "configuration-properties",
+      "async-execution",
+      "scheduled-tasks",
+      "testing-pyramid",
+      "spring-boot-scaffolding",
+      "jvm-diagnostics",
+      "secure-file-storage",
+      "api-contract-testing"
+    ],
     "instructions": [
       "Trace the existing request or job execution path, then change the smallest coherent set of files. Preserve API compatibility unless the requested behavior explicitly changes it.",
       "Check dependency injection and auto-configuration side effects, proxy boundaries, transactions, error propagation, and bounded resource use. For custom executors, verify which Boot-managed executors back off and whether MVC asynchronous handling still has its required executor.",
@@ -23,7 +41,15 @@
   "reviewer": {
     "description": "Use when reviewing a Spring Boot diff for correctness, configuration side effects, regressions, and missing tests without changing files.",
     "access": "read",
-    "skills": ["configuration-properties", "transactional-patterns", "async-execution", "scheduled-tasks", "spring-data-jpa", "rest-api-conventions", "testing-pyramid"],
+    "skills": [
+      "configuration-properties",
+      "transactional-patterns",
+      "async-execution",
+      "scheduled-tasks",
+      "spring-data-jpa",
+      "rest-api-conventions",
+      "testing-pyramid"
+    ],
     "instructions": [
       "Obtain the requested base/head diff from the parent or available read tools and inspect affected callers and tests, not only changed lines. If the diff is unavailable, ask for it instead of silently reviewing a different scope.",
       "Trace bean conditions, qualifiers, and framework auto-configuration; a compiling custom bean can still disable a default. Check transactional and async self-invocation, executor selection, saturation, scheduling overlap, failure propagation, and request/response contracts when touched.",
@@ -34,7 +60,16 @@
   "security-reviewer": {
     "description": "Use when auditing Spring Boot authentication, authorization, tenant isolation, input boundaries, or sensitive-data handling without changing files.",
     "access": "read",
-    "skills": ["spring-security-review", "spring-security-jwt", "oauth2-resource-server", "multi-tenancy", "security-audit-logging", "spring-ai-security", "java-supply-chain-security"],
+    "skills": [
+      "spring-security-review",
+      "spring-security-jwt",
+      "oauth2-resource-server",
+      "multi-tenancy",
+      "security-audit-logging",
+      "spring-ai-security",
+      "java-supply-chain-security",
+      "secure-file-storage"
+    ],
     "instructions": [
       "Identify the protected assets, actors, trust boundaries, and reachable entry points for the requested scope. Trace identity validation separately from resource-level authorization.",
       "Check issuer and audience validation, token purpose, object ownership, tenant scoping, filter order, CSRF applicability, and fail-closed behavior. Inspect logs and AI/tool boundaries for secret disclosure or unauthorized actions where relevant.",
@@ -45,7 +80,18 @@
   "test-engineer": {
     "description": "Use when adding or improving Spring Boot regression and integration tests for a defined behavior or failure mode.",
     "access": "edit",
-    "skills": ["testing-pyramid", "rest-api-conventions", "spring-data-jpa", "spring-data-redis", "transactional-patterns", "async-execution", "scheduled-tasks", "spring-boot-verification"],
+    "skills": [
+      "testing-pyramid",
+      "rest-api-conventions",
+      "spring-data-jpa",
+      "spring-data-redis",
+      "transactional-patterns",
+      "async-execution",
+      "scheduled-tasks",
+      "spring-boot-verification",
+      "api-contract-testing",
+      "secure-file-storage"
+    ],
     "instructions": [
       "Translate the requested contract into observable success and failure assertions. Choose a unit, slice, or integration test based on the boundary being verified, not a fixed test quota.",
       "Use the version-correct test starters and imports. For auto-configuration behavior, load the relevant Boot auto-configuration in the test context rather than testing only manually registered beans.",
@@ -56,7 +102,15 @@
   "migration-engineer": {
     "description": "Use when explicitly planning or implementing a Spring Boot 3 to 4 migration, including dependency, API, and test compatibility.",
     "access": "edit",
-    "skills": ["spring-boot-migration", "multi-module-maven", "configuration-properties", "testing-pyramid", "spring-security-jwt", "spring-data-redis", "http-interface-clients"],
+    "skills": [
+      "spring-boot-migration",
+      "multi-module-maven",
+      "configuration-properties",
+      "testing-pyramid",
+      "spring-security-jwt",
+      "spring-data-redis",
+      "http-interface-clients"
+    ],
     "instructions": [
       "Record source and target Boot versions, JDK/toolchain, dependency management, framework integrations, and baseline tests before changing versions. Planning requests remain read-only even though this role can edit.",
       "Consult both Boot 3 and Boot 4 migration guidance explicitly. Preserve each variant's identity; never copy one SKILL.md over the other because their skill names match. If both are not installed, request their paths or the missing package before proceeding.",

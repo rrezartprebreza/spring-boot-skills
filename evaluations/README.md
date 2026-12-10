@@ -28,6 +28,12 @@ suite and project-specific tests.
 No unattended model calls run in CI. CI validates case structure; model evaluation requires an
 authenticated CLI. No model benchmark score is claimed without reviewed transcripts.
 
+For publishable candidate runs, pass `--require-clean --model MODEL_ID`. With a supporting
+Codex CLI, `--isolated-config` omits user config/MCP configuration while retaining normal
+authentication; it does not override sandbox restrictions or establish a perfectly controlled
+benchmark. Record the environment and review the output. See [current evidence](RUN-REVIEW.md)
+and [native installation checks](INSTALLATION.md); do not count unavailable clients as passes.
+
 Verification, JVM diagnosis and scaffolding scenarios cover blocked gates/stale reports,
 offline-only incident evidence, occupied destinations and unavailable metadata in both
 Boot trees. They are evaluation protocols, not native-client discovery results or completed
