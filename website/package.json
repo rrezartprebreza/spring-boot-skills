@@ -11,7 +11,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "astro": "7.4.7",
+    "astro": "7.4.14",
     "@astrojs/sitemap": "3.7.4",
     "@lucide/astro": "1.70.0",
     "github-slugger": "2.0.0",
