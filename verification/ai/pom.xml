@@ -8,7 +8,7 @@
     <properties>
         <boot.major>4</boot.major>
         <boot.version>4.1.0</boot.version>
-        <spring-ai.version>2.0.0</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
