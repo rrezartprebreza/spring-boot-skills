@@ -82,3 +82,21 @@ generated client definitions. Run `python3 scripts/specialist_agents.py generate
 the repository validation and unit tests above. Keep skill routes valid for both Boot
 versions. See [the specialist guide](specialists/README.md) for installation and native-client
 smoke tests; distinguish those behavioral runs from static schema checks.
+
+## Dependency Updates
+
+Dependabot checks weekly and groups minor/patch version updates by ecosystem: GitHub
+Actions, website dependencies, Python tooling, and Maven verification fixtures. All six
+Maven directories share one grouping rule. Major upgrades remain individual pull requests
+for separate compatibility review; these groups do not change security-update behavior.
+Grouped updates still require review and passing checks, not automatic merging.
+
+The only ignored versions are Maven Resolver HTTP transport 1.9.26 and 1.9.27, which
+trigger the contract fixture's cross-classloader failure (apache/maven-resolver#1919).
+Other versions remain eligible for review; retire the workaround only after verifying
+a fixed upstream transport with the cold-cache matrix.
+
+Grouping changes take effect after `.github/dependabot.yml` reaches the default branch
+and Dependabot processes it. Existing PRs may remain during that transition; do not close
+them solely to reduce the count before replacement updates are available.
+See [GitHub's grouping documentation](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/optimizing-pr-creation-version-updates).
