@@ -14,7 +14,7 @@ class DependabotPolicyTest(unittest.TestCase):
         self.config = yaml.safe_load((ROOT / ".github/dependabot.yml").read_text())
 
     def test_weekly_groups_keep_major_and_security_updates_separate(self):
-        """Group minor/patch version updates without ignoring major upgrades or security fixes."""
+        """Keep major updates separate with only the documented broken-transport exception."""
         self.assertEqual(self.config["version"], 2)
         updates = self.config["updates"]
         self.assertCountEqual([item["package-ecosystem"] for item in updates],
@@ -23,7 +23,11 @@ class DependabotPolicyTest(unittest.TestCase):
             with self.subTest(ecosystem=update["package-ecosystem"]):
                 self.assertEqual(update["schedule"]["interval"], "weekly")
                 self.assertEqual(update["open-pull-requests-limit"], 5)
-                self.assertNotIn("ignore", update)
+                expected_ignores = ([{
+                    "dependency-name": "org.apache.maven.resolver:maven-resolver-transport-http",
+                    "versions": ["1.9.26", "1.9.27"],
+                }] if update["package-ecosystem"] == "maven" else [])
+                self.assertEqual(update.get("ignore", []), expected_ignores)
                 self.assertNotIn("allow", update)
                 self.assertEqual(len(update["groups"]), 1)
                 group = next(iter(update["groups"].values()))

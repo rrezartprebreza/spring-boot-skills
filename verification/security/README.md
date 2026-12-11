@@ -1,7 +1,7 @@
 # Security skill verification
 
 This fixture compiles the actual Java templates shipped in both skill trees. It uses the
-repository's Boot 3.5.16 / Boot 4.1.0 BOM baselines, with CI on Java 17 and 21. It needs no
+repository's Boot 3.5.16 / Boot 4.2.0 BOM baselines, with CI on Java 17 and 21. It needs no
 database, model provider, scanner account, production target or credentials.
 
 From the repository root:
