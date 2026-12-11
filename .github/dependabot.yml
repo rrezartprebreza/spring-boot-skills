@@ -1,17 +1,33 @@
 version: 2
+# Group routine version updates only; major upgrades remain individual PRs.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /website
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
+    groups:
+      website-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: pip
     directory: /scripts
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
+    groups:
+      python-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: maven
     directories:
       - /verification/behavior
@@ -22,3 +38,8 @@ updates:
       - /verification/spring-boot-4-mcp
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
+    groups:
+      maven-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
