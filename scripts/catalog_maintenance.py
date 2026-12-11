@@ -59,7 +59,7 @@ def main():
         record = {"inventory_reviewed_on": args.date,
                   "scope": "Hashes and documented coverage, not per-skill execution or model certification.",
                   "baselines": {"3": {"boot": "3.5.16", "java": [17, 21], "contract": "4.3.4"},
-                                "4": {"boot": "4.1.0", "java": [17, 21], "contract": "5.0.3"}},
+                                "4": {"boot": "4.2.0", "java": [17, 21], "contract": "5.0.3"}},
                   "runtime_evidence": "verification/RUNS.md", "skills": inventory()}
         (ROOT / "verification/compatibility.json").write_text(json.dumps(record, indent=2) + "\n")
     else:

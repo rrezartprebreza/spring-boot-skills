@@ -90,7 +90,7 @@ normally have both flavors; genuinely version-specific topics may live only in t
 
 | Folder | Target stack | Compatibility baseline |
 |--------|--------------|-----------------------|
-| [`skills/spring-boot-4/`](skills/spring-boot-4/) | Spring Boot 4.x · Spring Framework 7 · Spring Security 7 · Spring Batch 6 · Jackson 3 · Spring AI 2.0 | Executable baseline: Boot 4.1.0, Java 17/21; see per-skill scope |
+| [`skills/spring-boot-4/`](skills/spring-boot-4/) | Spring Boot 4.x · Spring Framework 7 · Spring Security 7 · Spring Batch 6 · Jackson 3 · Spring AI 2.x | Executable baseline: Boot 4.2.0, Java 17/21; see per-skill scope |
 | [`skills/spring-boot-3/`](skills/spring-boot-3/) | Spring Boot 3.x · Spring Framework 6 · Spring Security 6 · Spring Batch 5 · Jackson 2 · Spring AI 1.x | Executable baseline: Boot 3.5.16, Java 17/21; see per-skill scope |
 
 Drop any skill folder into your agent's skills directory. Claude Code users can copy them to `.claude/skills/`; Codex users can adapt the same `SKILL.md` folders for `.agents/skills/`.
@@ -98,7 +98,7 @@ The catalog below links to the **Spring Boot 4** versions — swap `spring-boot-
 
 The version guidance follows the [Spring Boot 4 system requirements](https://docs.spring.io/spring-boot/system-requirements.html), the [Spring Boot 4 migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide), and [Spring AI's compatibility guidance](https://docs.spring.io/spring-ai/reference/getting-started.html). Check the official release notes before upgrading a project.
 
-The pinned executable baselines are Boot 3.5.16 / 4.1.0 and Java 17/21, not every release
+The pinned executable baselines are Boot 3.5.16 / 4.2.0 and Java 17/21, not every release
 in those major lines. Consult the [per-skill compatibility inventory](verification/compatibility.json)
 and [coverage matrix](verification/MATRIX.md) for scope and evidence. The scheduled workflow
 rechecks these baselines; dependency-update PRs and a manually selected candidate version
