@@ -91,6 +91,11 @@ Maven directories share one grouping rule. Major upgrades remain individual pull
 for separate compatibility review; these groups do not change security-update behavior.
 Grouped updates still require review and passing checks, not automatic merging.
 
+The only ignored versions are Maven Resolver HTTP transport 1.9.26 and 1.9.27, which
+trigger the contract fixture's cross-classloader failure (apache/maven-resolver#1919).
+Other versions remain eligible for review; retire the workaround only after verifying
+a fixed upstream transport with the cold-cache matrix.
+
 Grouping changes take effect after `.github/dependabot.yml` reaches the default branch
 and Dependabot processes it. Existing PRs may remain during that transition; do not close
 them solely to reduce the count before replacement updates are available.

@@ -47,3 +47,22 @@ using an empty repository. With the workaround, Boot 4.1.0 / Java 17 and Boot 3.
 Java 21 each passed all 14 tests and built both JARs from separate empty repositories.
 The repository's 55 Python tests also passed. The GitHub matrix independently checks
 all four Boot/JDK combinations.
+
+## 2026-12-11 grouped Maven update
+
+The fixture baseline advances to Boot 4.2.0, Spring AI 2.1.0 and Modulith 2.2.0;
+the Boot 3 baseline remains 3.5.16. The original grouped update failed the inventory
+alignment check and reintroduced the Resolver 1.9.27 classloader failure. Restoring the
+plugin-only 1.9.25 workaround and aligning the inventory corrects those regressions.
+Dependabot excludes only the known-bad transport versions 1.9.26 and 1.9.27.
+
+Local verification of the repair:
+
+- 60 repository tests passed; all 92 skill variants and 39 evaluation cases validated.
+- Boot 4.2.0 / Java 17 and Boot 3.5.16 / Java 21 each passed all 14 contract tests and
+  packaged both JARs using separate empty Maven repositories.
+- The Boot 4 MCP fixture passed `clean package` on Java 17. It has no runtime tests.
+
+The updated full matrix is checked independently by the validation workflow on
+[PR #45](https://github.com/rrezartprebreza/spring-boot-skills/pull/45/checks).
+The earlier 2026-12-10 results above remain evidence for the earlier baseline only.

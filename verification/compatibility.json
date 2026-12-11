@@ -1,5 +1,5 @@
 {
-  "inventory_reviewed_on": "2026-12-10",
+  "inventory_reviewed_on": "2026-12-11",
   "scope": "Hashes and documented coverage, not per-skill execution or model certification.",
   "baselines": {
     "3": {
@@ -11,7 +11,7 @@
       "contract": "4.3.4"
     },
     "4": {
-      "boot": "4.1.0",
+      "boot": "4.2.0",
       "java": [
         17,
         21
@@ -346,7 +346,7 @@
       "skill": "spring-modulith",
       "source_sha256": "e142d0576b9c483c33f51296b818e783dd6a335b2a635ac805e7390c236e2e6e",
       "compiled": "Minimal fixture packages, not shipped examples",
-      "runtime": "Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests",
+      "runtime": "Modulith 1.4.13 / 2.2.0 accept public API dependency and reject internal access; no durable event publication tests",
       "evidence": "verification/MATRIX.md"
     },
     {
@@ -714,7 +714,7 @@
       "skill": "spring-modulith",
       "source_sha256": "20468403f343dd6a0860ac58f9859b3f3673fef2290cc5d9d7bf5b8c4928ba72",
       "compiled": "Minimal fixture packages, not shipped examples",
-      "runtime": "Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests",
+      "runtime": "Modulith 1.4.13 / 2.2.0 accept public API dependency and reject internal access; no durable event publication tests",
       "evidence": "verification/MATRIX.md"
     },
     {

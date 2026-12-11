@@ -38,6 +38,10 @@ updates:
       - /verification/spring-boot-4-mcp
     schedule: {interval: weekly}
     open-pull-requests-limit: 5
+    # These two releases reintroduce apache/maven-resolver#1919 during cold-cache builds.
+    ignore:
+      - dependency-name: org.apache.maven.resolver:maven-resolver-transport-http
+        versions: ["1.9.26", "1.9.27"]
     groups:
       maven-minor-patch:
         applies-to: version-updates

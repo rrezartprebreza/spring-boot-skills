@@ -5,8 +5,8 @@ Both trees have structure, frontmatter, link and packaging validation. "Selected
 named templates or examples are compiled; "No" means there is no dedicated executable coverage.
 CI results determine whether these checks pass for a particular commit.
 
-Java fixtures target Boot 3.5.16 / Boot 4.1.0 and JDK 17 / 21. AI audit fixtures additionally pin
-Spring AI 1.0.0 / 2.0.0 respectively. Database CI uses PostgreSQL 16.
+Java fixtures target Boot 3.5.16 / Boot 4.2.0 and JDK 17 / 21. AI audit fixtures additionally pin
+Spring AI 1.0.0 / 2.1.0 respectively. Database CI uses PostgreSQL 16.
 
 | Skill | Shipped Java compiled | Runtime verification |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Spring AI 1.0.0 / 2.0.0 respectively. Database CI uses PostgreSQL 16.
 | spring-data-jpa | No | Fixture entity checks mappings, versioning and rollback; not every shipped snippet |
 | spring-data-redis | Config, coalescing manager, optional lookup and atomic limiter, both trees | Redis 7.4: concurrent loads, TTL, serialization, transaction callbacks, concurrent admission and fixed-window expiry; injected outage failures and real recovered reads |
 | spring-incident-response | Python helper, not Java | Local hashes, changed/non-regular file rejection and CLI; no live collection or provenance proof |
-| spring-modulith | Minimal fixture packages, not shipped examples | Modulith 1.4.13 / 2.1.0 accept public API dependency and reject internal access; no durable event publication tests |
+| spring-modulith | Minimal fixture packages, not shipped examples | Modulith 1.4.13 / 2.2.0 accept public API dependency and reject internal access; no durable event publication tests |
 | spring-security-jwt | Templates, both trees | Token/account rejection, authorization and real HTTP authentication |
 | spring-security-review | DocumentAccess, both trees | Identity/scope rejection and scoped in-memory lookup; no HTTP chain or real SQL for this template |
 | testing-pyramid | good-controller-test.java, both trees | Real MVC slices: accepted write, anonymous denial, missing CSRF and invalid body; other inline/Testcontainers snippets still illustrative |
