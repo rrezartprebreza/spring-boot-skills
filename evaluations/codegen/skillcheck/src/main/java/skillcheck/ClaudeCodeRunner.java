@@ -13,6 +13,9 @@ import java.util.concurrent.TimeUnit;
  * The stream is saved to logFile and read afterwards for skill use, cost and time.
  *
  * Not --bare: bare mode does not give Claude the list of skills, and the skill is what we test.
+ * --setting-sources project,local skips the user's own settings, where installed plugins are
+ * enabled, so the run sees the skill copy under test and not a globally installed one.
+ * Sign-in is not a setting and still works.
  */
 final class ClaudeCodeRunner implements AgentRunner {
 
@@ -36,6 +39,7 @@ final class ClaudeCodeRunner implements AgentRunner {
         List<String> cmd = List.of(
                 executable, "-p", prompt,
                 "--output-format", "stream-json", "--verbose",
+                "--setting-sources", "project,local",
                 "--permission-mode", "acceptEdits",
                 "--permission-prompts", "none",
                 "--allowedTools", "Bash(mvn *),Bash(./mvnw *),Bash(git diff *)",
@@ -89,9 +93,11 @@ final class ClaudeCodeRunner implements AgentRunner {
                         continue;
                     }
                     String tool = block.path("name").asText();
-                    String input = block.path("input").toString();
-                    // Skill tool call for this skill, or reading the skill's files directly.
-                    if (("Skill".equals(tool) && input.contains(skill)) || input.contains(skillPath)) {
+                    JsonNode input = block.path("input");
+                    // Only the copy under test counts: the project skill by its exact name, or its files.
+                    // A plugin copy such as "spring-boot-4-skills:flyway-migrations" does not.
+                    if (("Skill".equals(tool) && skill.equals(input.path("skill").asText()))
+                            || input.toString().contains(skillPath)) {
                         skillUsed = true;
                     }
                 }

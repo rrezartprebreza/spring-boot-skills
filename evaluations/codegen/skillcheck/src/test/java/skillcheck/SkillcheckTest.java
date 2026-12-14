@@ -85,6 +85,15 @@ class SkillcheckTest {
     }
 
     @Test
+    void installedPluginCopyOfTheSkillDoesNotCount(@TempDir Path dir) throws Exception {
+        Path log = dir.resolve("agent.jsonl");
+        Files.writeString(log, "{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"tool_use\","
+                + "\"name\":\"Skill\",\"input\":{\"skill\":\"spring-boot-4-skills:flyway-migrations\"}}]}}");
+
+        assertFalse(ClaudeCodeRunner.parse(log, "flyway-migrations", 0, false, 1).skillUsed());
+    }
+
+    @Test
     void dropOf15PointsIsWorse() {
         var base = List.of(summary("flyway-migrations", 86), summary("rest-api-conventions", 88));
         var now = List.of(summary("flyway-migrations", 64), summary("rest-api-conventions", 92),

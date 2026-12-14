@@ -85,5 +85,8 @@ plans a later `DROP COLUMN` does not count as one.
 - Rules are pattern checks, not proof of correct code. Review failing runs in `agent.jsonl`.
 - Five runs per case give a rough pass rate. Small differences are noise.
 - Runs allow file edits and only the `mvn`, `./mvnw` and `git diff` shell commands.
+- Runs skip your user settings (`--setting-sources project,local`), so an installed copy of
+  these skills, for example from the marketplace plugin, is not loaded. Only the copy under
+  test counts as "skill used".
 - No model calls run in CI. A case without reviewed results is unverified, not passed.
 - Codex support is planned through the same `AgentRunner` interface.

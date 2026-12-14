@@ -152,7 +152,7 @@ public final class Main {
         List<String> why = new ArrayList<>();
         if (r.timedOut()) why.add("timeout");
         if (!r.build()) why.add("build");
-        if (!r.skillUsed()) why.add("skill not used");
+        if (!r.skillUsed()) why.add("skill under test not used");
         r.rules().forEach((id, ok) -> {
             if (!ok) why.add(id);
         });
