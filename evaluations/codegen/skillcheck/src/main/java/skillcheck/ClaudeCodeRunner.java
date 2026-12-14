@@ -46,6 +46,8 @@ final class ClaudeCodeRunner implements AgentRunner {
         try {
             process = new ProcessBuilder(cmd)
                     .directory(ws.toFile())
+                    .redirectInput(ProcessBuilder.Redirect.from(new java.io.File(
+                            System.getProperty("os.name").toLowerCase().contains("win") ? "NUL" : "/dev/null")))
                     .redirectOutput(logFile.toFile())
                     .redirectError(ProcessBuilder.Redirect.appendTo(
                             logFile.resolveSibling(logFile.getFileName() + ".stderr").toFile()))
@@ -71,6 +73,7 @@ final class ClaudeCodeRunner implements AgentRunner {
         boolean skillUsed = false;
         double cost = 0;
         long durationMs = wallMs;
+        String agentError = null;
         String skillPath = ".claude/skills/" + skill;
 
         for (String line : Files.readAllLines(logFile)) {
@@ -95,8 +98,12 @@ final class ClaudeCodeRunner implements AgentRunner {
             } else if ("result".equals(type)) {
                 cost = event.path("total_cost_usd").asDouble(cost);
                 durationMs = event.path("duration_ms").asLong(durationMs);
+                // An API error (not signed in, no credit, model unavailable) means the agent never worked.
+                if (event.path("is_error").asBoolean(false) && event.hasNonNull("api_error")) {
+                    agentError = event.path("api_error").asText() + ": " + event.path("result").asText();
+                }
             }
         }
-        return new AgentRun(exitCode, timedOut, skillUsed, cost, durationMs);
+        return new AgentRun(exitCode, timedOut, skillUsed, cost, durationMs, agentError);
     }
 }

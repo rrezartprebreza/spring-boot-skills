@@ -59,6 +59,16 @@ class SkillcheckTest {
     }
 
     @Test
+    void notSignedInIsAnAgentErrorNotAFailedRun(@TempDir Path dir) throws Exception {
+        Path log = dir.resolve("agent.jsonl");
+        Files.writeString(log, "{\"type\":\"result\",\"is_error\":true,\"api_error\":\"no_credential\","
+                + "\"result\":\"Not logged in\",\"total_cost_usd\":0}");
+
+        AgentRunner.AgentRun run = ClaudeCodeRunner.parse(log, "flyway-migrations", 0, false, 1);
+        assertEquals("no_credential: Not logged in", run.agentError());
+    }
+
+    @Test
     void dropOf15PointsIsWorse() {
         var base = List.of(summary("flyway-migrations", 86), summary("rest-api-conventions", 88));
         var now = List.of(summary("flyway-migrations", 64), summary("rest-api-conventions", 92),

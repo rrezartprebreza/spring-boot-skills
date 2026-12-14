@@ -10,6 +10,8 @@ interface AgentRunner {
     AgentRun run(Path workspace, String prompt, String skill, int timeoutMinutes,
                  double maxBudgetUsd, Path logFile) throws Exception;
 
-    record AgentRun(int exitCode, boolean timedOut, boolean skillUsed, double costUsd, long durationMs) {
+    /** agentError: set when the agent could not work at all (for example not signed in). */
+    record AgentRun(int exitCode, boolean timedOut, boolean skillUsed, double costUsd, long durationMs,
+                    String agentError) {
     }
 }

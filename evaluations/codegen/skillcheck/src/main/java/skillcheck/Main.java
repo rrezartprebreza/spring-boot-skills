@@ -86,6 +86,13 @@ public final class Main {
 
                     AgentRunner.AgentRun ar = agent.run(ws, tc.prompt(), tc.skill(), tc.timeout(), budget,
                             logs.resolve("agent.jsonl"));
+                    if (ar.agentError() != null) {
+                        System.out.println("STOPPED");
+                        System.err.println("\nThe agent could not run: " + ar.agentError()
+                                + "\nFix this first (for Claude Code: run `claude`, then /login). No results were saved for this run."
+                                + "\nLog: " + logs.resolve("agent.jsonl"));
+                        return 3;
+                    }
                     Map<String, String> after = Workspace.snapshot(ws);
 
                     boolean build = !ar.timedOut() && Checks.build(ws, tc.build(), tc.timeout(), logs.resolve("build.log"));
