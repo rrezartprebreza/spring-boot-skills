@@ -66,11 +66,19 @@ public final class Main {
             return 2;
         }
 
+        // --skills a,b runs only those skills (used by CI to test only the skills a change touches).
+        java.util.Set<String> onlySkills = o.containsKey("skills")
+                ? new java.util.HashSet<>(List.of(o.get("skills").split(",")))
+                : null;
+
         List<Report.RunResult> results = new ArrayList<>();
         Path runsFile = out.resolve("runs.jsonl");
 
         for (Path file : caseFiles) {
             TestCase tc = YAML.readValue(file.toFile(), TestCase.class);
+            if (onlySkills != null && !onlySkills.contains(tc.skill())) {
+                continue;
+            }
             Path base = file.getParent();
             Path fixture = base.resolve(tc.fixture()).normalize();
             Path skillDir = base.resolve(tc.skillDir()).normalize();
@@ -112,6 +120,10 @@ public final class Main {
             }
         }
 
+        if (results.isEmpty()) {
+            System.err.println("No test cases matched" + (onlySkills == null ? "" : " --skills " + onlySkills));
+            return 2;
+        }
         List<Report.SkillSummary> summary = Report.summarize(results);
         JSON.writeValue(out.resolve("summary.json").toFile(), summary);
         String table = Report.summaryTable(summary);
@@ -179,7 +191,7 @@ public final class Main {
 
     private static void usage() {
         System.err.println("""
-                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0] [--claude-bin <path>]
+                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0] [--claude-bin <path>] [--skills a,b]
                 skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
     }
 }

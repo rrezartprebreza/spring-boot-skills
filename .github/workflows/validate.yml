@@ -59,6 +59,11 @@ jobs:
       - name: Compile Spring Boot 4 MCP example
         run: mvn --batch-mode --no-transfer-progress -f verification/spring-boot-4-mcp/pom.xml package
 
+      - name: Test the code-generation checker and its fixture (no model calls)
+        run: |
+          mvn --batch-mode --no-transfer-progress -f evaluations/codegen/skillcheck/pom.xml package
+          mvn --batch-mode --no-transfer-progress -f evaluations/codegen/fixtures/loan-service/pom.xml verify
+
       - name: Validate Claude marketplace manifest
         run: python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
 

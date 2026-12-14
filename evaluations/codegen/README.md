@@ -67,6 +67,24 @@ java -jar skillcheck/target/skillcheck.jar compare \
 `compare` prints a Markdown table, writes it to `compare.md` and exits with code 1 when any
 skill is Worse.
 
+## Automatic checks on pull requests
+
+The [Skill quality workflow](../../.github/workflows/skill-quality.yml) runs on pull requests
+that change `skills/spring-boot-4/**` or `evaluations/codegen/**`:
+
+1. `changed-skills.sh` selects only the skills the pull request touches. A change to the
+   checker or the fixture selects every skill with cases.
+2. It runs those cases twice each and compares them with `baselines/claude.json`.
+3. It posts the comparison on the pull request and fails the check if a skill got Worse.
+
+It is opt-in. Add one repository secret to enable it, preferably with a spending limit:
+`ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Without a secret,
+and for pull requests from forks, the workflow skips the model run. You can also start it by
+hand from the Actions tab and choose the skills and the number of runs.
+
+After an intended improvement, update the baseline in the same pull request: copy the new
+`summary.json` from the workflow's artifact to `baselines/claude.json`.
+
 ## Writing a case
 
 Copy a file in `cases/` and change the prompt and rules. Turn each relevant Gotcha in the
@@ -88,5 +106,6 @@ plans a later `DROP COLUMN` does not count as one.
 - Runs skip your user settings (`--setting-sources project,local`), so an installed copy of
   these skills, for example from the marketplace plugin, is not loaded. Only the copy under
   test counts as "skill used".
-- No model calls run in CI. A case without reviewed results is unverified, not passed.
+- Model calls run in CI only through the opt-in workflow above. A case without reviewed results
+  is unverified, not passed.
 - Codex support is planned through the same `AgentRunner` interface.
