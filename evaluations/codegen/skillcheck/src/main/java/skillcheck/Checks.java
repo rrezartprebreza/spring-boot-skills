@@ -69,7 +69,7 @@ final class Checks {
                 case "forbidden-regex" -> {
                     boolean found = false;
                     for (String f : touched) {
-                        if (glob.matches(Path.of(f)) && regex.matcher(Files.readString(ws.resolve(f))).find()) {
+                        if (glob.matches(Path.of(f)) && regex.matcher(code(ws, f)).find()) {
                             found = true;
                             break;
                         }
@@ -79,7 +79,7 @@ final class Checks {
                 case "required-regex" -> {
                     boolean found = false;
                     for (String f : touched) {
-                        if (glob.matches(Path.of(f)) && regex.matcher(Files.readString(ws.resolve(f))).find()) {
+                        if (glob.matches(Path.of(f)) && regex.matcher(code(ws, f)).find()) {
                             found = true;
                             break;
                         }
@@ -91,5 +91,22 @@ final class Checks {
             results.put(rule.id(), passed);
         }
         return results;
+    }
+
+    /**
+     * File text with comments removed, so a rule matches what runs, not what is described.
+     * SQL: -- line and /* block *\/ comments. Java: // line and /* block *\/ comments.
+     * Other files are checked as they are.
+     */
+    static String code(Path ws, String file) throws IOException {
+        String text = Files.readString(ws.resolve(file));
+        String lower = file.toLowerCase();
+        if (lower.endsWith(".sql")) {
+            return text.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("--[^\\n]*", " ");
+        }
+        if (lower.endsWith(".java")) {
+            return text.replaceAll("(?s)/\\*.*?\\*/", " ").replaceAll("(?m)//[^\\n]*", " ");
+        }
+        return text;
     }
 }

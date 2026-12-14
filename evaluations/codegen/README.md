@@ -70,7 +70,8 @@ skill is Worse.
 ## Writing a case
 
 Copy a file in `cases/` and change the prompt and rules. Turn each relevant Gotcha in the
-skill into a rule.
+skill into a rule. Regex rules ignore comments in `.sql` and `.java` files, so a comment that
+plans a later `DROP COLUMN` does not count as one.
 
 | Rule type | Passes when |
 | --- | --- |

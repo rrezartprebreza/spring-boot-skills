@@ -45,6 +45,22 @@ class SkillcheckTest {
     }
 
     @Test
+    void sqlCommentsDoNotTriggerRules(@TempDir Path ws) throws Exception {
+        write(ws, MIG + "V1__init.sql", "create table customer (id bigint, name varchar(255));");
+        Map<String, String> before = Workspace.snapshot(ws);
+
+        write(ws, MIG + "V2__add_customer_email.sql", String.join("\n",
+                "-- Later release: drop column name once no version reads it.",
+                "/* also: DROP TABLE old_customer */",
+                "alter table customer add column email varchar(255);"));
+        Map<String, String> after = Workspace.snapshot(ws);
+
+        Map<String, Boolean> r = Checks.rules(flywayRules(), before, after, ws);
+        assertTrue(r.get("no-drop-table"));
+        assertTrue(r.get("email-added"));
+    }
+
+    @Test
     void readsSkillUseAndCostFromClaudeStream(@TempDir Path dir) throws Exception {
         Path log = dir.resolve("agent.jsonl");
         Files.writeString(log, String.join("\n",
