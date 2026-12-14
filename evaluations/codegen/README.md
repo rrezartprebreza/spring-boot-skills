@@ -46,6 +46,9 @@ java -jar skillcheck/target/skillcheck.jar run --cases cases/flyway-migrations -
 java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 5
 ```
 
+If the tool cannot find `claude`, pass its full path:
+`--claude-bin "$(which claude)"` (or set `SKILLCHECK_CLAUDE`).
+
 Each run writes `results/<time>-claude/` with `runs.jsonl`, `summary.json`, `summary.md` and,
 per run, the agent's `agent.jsonl` and `build.log`. The results folder is not committed.
 

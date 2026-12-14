@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * skillcheck run     --cases cases/ [--runs 5] [--agent claude] [--out results/] [--budget 2.0]
+ * skillcheck run     --cases cases/ [--runs 5] [--agent claude] [--out results/] [--budget 2.0] [--claude-bin path]
  * skillcheck compare --baseline baselines/claude.json --current results/<run>/summary.json [--threshold 15]
  *
  * compare exits with code 1 when any skill is Worse, so a pipeline can fail on it.
@@ -52,7 +52,7 @@ public final class Main {
         Path casesDir = Path.of(require(o, "cases"));
         int runs = Integer.parseInt(o.getOrDefault("runs", "5"));
         double budget = Double.parseDouble(o.getOrDefault("budget", "2.0"));
-        AgentRunner agent = agent(o.getOrDefault("agent", "claude"));
+        AgentRunner agent = agent(o.getOrDefault("agent", "claude"), o);
         String stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
         Path out = Path.of(o.getOrDefault("out", "results")).resolve(stamp + "-" + agent.name());
         Files.createDirectories(out);
@@ -132,9 +132,10 @@ public final class Main {
         return worse ? 1 : 0;
     }
 
-    private static AgentRunner agent(String name) {
+    private static AgentRunner agent(String name, Map<String, String> o) {
         return switch (name) {
-            case "claude" -> new ClaudeCodeRunner();
+            case "claude" -> new ClaudeCodeRunner(o.getOrDefault("claude-bin",
+                    System.getenv().getOrDefault("SKILLCHECK_CLAUDE", "claude")));
             // case "codex" -> new CodexRunner();  // next step: same interface, runs `codex exec`
             default -> throw new IllegalArgumentException("Unknown agent: " + name);
         };
@@ -171,7 +172,7 @@ public final class Main {
 
     private static void usage() {
         System.err.println("""
-                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0]
+                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0] [--claude-bin <path>]
                 skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
     }
 }

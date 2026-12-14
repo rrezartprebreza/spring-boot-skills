@@ -18,6 +18,13 @@ final class ClaudeCodeRunner implements AgentRunner {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    private final String executable;
+
+    /** executable: the claude command, or a full path to it (--claude-bin or SKILLCHECK_CLAUDE). */
+    ClaudeCodeRunner(String executable) {
+        this.executable = executable;
+    }
+
     @Override
     public String name() {
         return "claude";
@@ -27,7 +34,7 @@ final class ClaudeCodeRunner implements AgentRunner {
     public AgentRun run(Path ws, String prompt, String skill, int timeoutMinutes,
                         double maxBudgetUsd, Path logFile) throws Exception {
         List<String> cmd = List.of(
-                "claude", "-p", prompt,
+                executable, "-p", prompt,
                 "--output-format", "stream-json", "--verbose",
                 "--permission-mode", "acceptEdits",
                 "--permission-prompts", "none",
@@ -35,12 +42,18 @@ final class ClaudeCodeRunner implements AgentRunner {
                 "--max-budget-usd", String.valueOf(maxBudgetUsd));
 
         Files.createDirectories(logFile.getParent());
-        Process process = new ProcessBuilder(cmd)
-                .directory(ws.toFile())
-                .redirectOutput(logFile.toFile())
-                .redirectError(ProcessBuilder.Redirect.appendTo(
-                        logFile.resolveSibling(logFile.getFileName() + ".stderr").toFile()))
-                .start();
+        Process process;
+        try {
+            process = new ProcessBuilder(cmd)
+                    .directory(ws.toFile())
+                    .redirectOutput(logFile.toFile())
+                    .redirectError(ProcessBuilder.Redirect.appendTo(
+                            logFile.resolveSibling(logFile.getFileName() + ".stderr").toFile()))
+                    .start();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Cannot start Claude Code with '" + executable + "'. "
+                    + "Install it and sign in, or pass its full path: --claude-bin \"$(which claude)\"", e);
+        }
 
         long start = System.currentTimeMillis();
         boolean finished = process.waitFor(timeoutMinutes, TimeUnit.MINUTES);
