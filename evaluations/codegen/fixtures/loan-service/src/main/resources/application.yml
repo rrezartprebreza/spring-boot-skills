@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:loans;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

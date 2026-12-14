@@ -1,0 +1,177 @@
+package skillcheck;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/**
+ * skillcheck run     --cases cases/ [--runs 5] [--agent claude] [--out results/] [--budget 2.0]
+ * skillcheck compare --baseline baselines/claude.json --current results/<run>/summary.json [--threshold 15]
+ *
+ * compare exits with code 1 when any skill is Worse, so a pipeline can fail on it.
+ */
+public final class Main {
+
+    private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
+    private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private static final ObjectMapper JSONL = new ObjectMapper();
+
+    private Main() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length == 0) {
+            usage();
+            System.exit(2);
+        }
+        Map<String, String> opts = options(args);
+        int code = switch (args[0]) {
+            case "run" -> run(opts);
+            case "compare" -> compare(opts);
+            default -> {
+                usage();
+                yield 2;
+            }
+        };
+        System.exit(code);
+    }
+
+    private static int run(Map<String, String> o) throws Exception {
+        Path casesDir = Path.of(require(o, "cases"));
+        int runs = Integer.parseInt(o.getOrDefault("runs", "5"));
+        double budget = Double.parseDouble(o.getOrDefault("budget", "2.0"));
+        AgentRunner agent = agent(o.getOrDefault("agent", "claude"));
+        String stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
+        Path out = Path.of(o.getOrDefault("out", "results")).resolve(stamp + "-" + agent.name());
+        Files.createDirectories(out);
+
+        List<Path> caseFiles;
+        try (Stream<Path> s = Files.walk(casesDir)) {
+            caseFiles = s.filter(p -> p.toString().endsWith(".yaml") || p.toString().endsWith(".yml")).sorted().toList();
+        }
+        if (caseFiles.isEmpty()) {
+            System.err.println("No test cases found in " + casesDir);
+            return 2;
+        }
+
+        List<Report.RunResult> results = new ArrayList<>();
+        Path runsFile = out.resolve("runs.jsonl");
+
+        for (Path file : caseFiles) {
+            TestCase tc = YAML.readValue(file.toFile(), TestCase.class);
+            Path base = file.getParent();
+            Path fixture = base.resolve(tc.fixture()).normalize();
+            Path skillDir = base.resolve(tc.skillDir()).normalize();
+            String version = Workspace.version(skillDir);
+
+            for (int i = 1; i <= runs; i++) {
+                System.out.printf("%s / %s  run %d/%d ... ", tc.skill(), tc.id(), i, runs);
+                Path ws = Workspace.prepare(fixture, skillDir, tc.skill());
+                try {
+                    Map<String, String> before = Workspace.snapshot(ws);
+                    Path logs = out.resolve("logs").resolve(tc.skill()).resolve(tc.id() + "-" + i);
+                    Files.createDirectories(logs);
+
+                    AgentRunner.AgentRun ar = agent.run(ws, tc.prompt(), tc.skill(), tc.timeout(), budget,
+                            logs.resolve("agent.jsonl"));
+                    Map<String, String> after = Workspace.snapshot(ws);
+
+                    boolean build = !ar.timedOut() && Checks.build(ws, tc.build(), tc.timeout(), logs.resolve("build.log"));
+                    Map<String, Boolean> rules = Checks.rules(tc.rulesOrEmpty(), before, after, ws);
+                    boolean passed = build && !rules.containsValue(false)
+                            && (!tc.skillUseRequired() || ar.skillUsed());
+
+                    var r = new Report.RunResult(tc.id(), tc.skill(), version, agent.name(), i, passed, build,
+                            ar.skillUsed(), rules, ar.costUsd(), ar.durationMs(), ar.timedOut(), Instant.now().toString());
+                    results.add(r);
+                    Files.writeString(runsFile, JSONL.writeValueAsString(r) + "\n",
+                            java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+                    System.out.println(passed ? "PASS" : "FAIL" + failReason(r));
+                } finally {
+                    Workspace.delete(ws);
+                }
+            }
+        }
+
+        List<Report.SkillSummary> summary = Report.summarize(results);
+        JSON.writeValue(out.resolve("summary.json").toFile(), summary);
+        String table = Report.summaryTable(summary);
+        Files.writeString(out.resolve("summary.md"), table);
+        System.out.println();
+        System.out.println(table);
+        System.out.println("Results: " + out.toAbsolutePath());
+        return 0;
+    }
+
+    private static int compare(Map<String, String> o) throws Exception {
+        TypeReference<List<Report.SkillSummary>> type = new TypeReference<>() {
+        };
+        List<Report.SkillSummary> baseline = JSON.readValue(Path.of(require(o, "baseline")).toFile(), type);
+        Path currentFile = Path.of(require(o, "current"));
+        List<Report.SkillSummary> current = JSON.readValue(currentFile.toFile(), type);
+        double threshold = Double.parseDouble(o.getOrDefault("threshold", "15"));
+
+        List<Report.Comparison> comparisons = Report.compare(baseline, current, threshold);
+        String md = Report.comparisonTable(comparisons, threshold);
+        Files.writeString(currentFile.resolveSibling("compare.md"), md);
+        System.out.println(md);
+
+        boolean worse = comparisons.stream().anyMatch(c -> c.verdict() == Report.Verdict.WORSE);
+        return worse ? 1 : 0;
+    }
+
+    private static AgentRunner agent(String name) {
+        return switch (name) {
+            case "claude" -> new ClaudeCodeRunner();
+            // case "codex" -> new CodexRunner();  // next step: same interface, runs `codex exec`
+            default -> throw new IllegalArgumentException("Unknown agent: " + name);
+        };
+    }
+
+    private static String failReason(Report.RunResult r) {
+        List<String> why = new ArrayList<>();
+        if (r.timedOut()) why.add("timeout");
+        if (!r.build()) why.add("build");
+        if (!r.skillUsed()) why.add("skill not used");
+        r.rules().forEach((id, ok) -> {
+            if (!ok) why.add(id);
+        });
+        return why.isEmpty() ? "" : "  (" + String.join(", ", why) + ")";
+    }
+
+    private static Map<String, String> options(String[] args) {
+        Map<String, String> o = new HashMap<>();
+        for (int i = 1; i < args.length - 1; i++) {
+            if (args[i].startsWith("--")) {
+                o.put(args[i].substring(2), args[++i]);
+            }
+        }
+        return o;
+    }
+
+    private static String require(Map<String, String> o, String key) {
+        String v = o.get(key);
+        if (v == null) {
+            throw new IllegalArgumentException("Missing --" + key);
+        }
+        return v;
+    }
+
+    private static void usage() {
+        System.err.println("""
+                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0]
+                skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
+    }
+}

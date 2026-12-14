@@ -1,0 +1,89 @@
+package skillcheck;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Runs Claude Code headless: claude -p "..." --output-format stream-json --verbose
+ * The stream is saved to logFile and read afterwards for skill use, cost and time.
+ *
+ * Not --bare: bare mode does not give Claude the list of skills, and the skill is what we test.
+ */
+final class ClaudeCodeRunner implements AgentRunner {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Override
+    public String name() {
+        return "claude";
+    }
+
+    @Override
+    public AgentRun run(Path ws, String prompt, String skill, int timeoutMinutes,
+                        double maxBudgetUsd, Path logFile) throws Exception {
+        List<String> cmd = List.of(
+                "claude", "-p", prompt,
+                "--output-format", "stream-json", "--verbose",
+                "--permission-mode", "acceptEdits",
+                "--permission-prompts", "none",
+                "--allowedTools", "Bash(mvn *),Bash(./mvnw *),Bash(git diff *)",
+                "--max-budget-usd", String.valueOf(maxBudgetUsd));
+
+        Files.createDirectories(logFile.getParent());
+        Process process = new ProcessBuilder(cmd)
+                .directory(ws.toFile())
+                .redirectOutput(logFile.toFile())
+                .redirectError(ProcessBuilder.Redirect.appendTo(
+                        logFile.resolveSibling(logFile.getFileName() + ".stderr").toFile()))
+                .start();
+
+        long start = System.currentTimeMillis();
+        boolean finished = process.waitFor(timeoutMinutes, TimeUnit.MINUTES);
+        if (!finished) {
+            process.destroyForcibly();
+        }
+        long wallMs = System.currentTimeMillis() - start;
+
+        return parse(logFile, skill, finished ? process.exitValue() : -1, !finished, wallMs);
+    }
+
+    /** Reads the stream-json log. Package-private so it can be unit tested. */
+    static AgentRun parse(Path logFile, String skill, int exitCode, boolean timedOut, long wallMs)
+            throws Exception {
+        boolean skillUsed = false;
+        double cost = 0;
+        long durationMs = wallMs;
+        String skillPath = ".claude/skills/" + skill;
+
+        for (String line : Files.readAllLines(logFile)) {
+            if (line.isBlank() || !line.startsWith("{")) {
+                continue;
+            }
+            JsonNode event = JSON.readTree(line);
+            String type = event.path("type").asText();
+
+            if ("assistant".equals(type)) {
+                for (JsonNode block : event.path("message").path("content")) {
+                    if (!"tool_use".equals(block.path("type").asText())) {
+                        continue;
+                    }
+                    String tool = block.path("name").asText();
+                    String input = block.path("input").toString();
+                    // Skill tool call for this skill, or reading the skill's files directly.
+                    if (("Skill".equals(tool) && input.contains(skill)) || input.contains(skillPath)) {
+                        skillUsed = true;
+                    }
+                }
+            } else if ("result".equals(type)) {
+                cost = event.path("total_cost_usd").asDouble(cost);
+                durationMs = event.path("duration_ms").asLong(durationMs);
+            }
+        }
+        return new AgentRun(exitCode, timedOut, skillUsed, cost, durationMs);
+    }
+}

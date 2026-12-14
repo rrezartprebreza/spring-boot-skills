@@ -62,3 +62,9 @@ See [the initial smoke review](SMOKE-REVIEW.md) for the limited run completed du
 For a practical task and a baseline-versus-skills collection procedure, see the
 [walkthrough](WALKTHROUGH.md). Use `--context baseline` to omit the catalog and reference
 content; the default `--context skills` retains the reference-assisted evaluation.
+
+## Code-generation evaluations
+
+[`codegen/`](codegen/README.md) runs Claude Code on a real Spring Boot 4 project with a skill
+installed, checks the changed files, build and tests, and compares pass rates with a saved
+baseline. Like the response-level cases, it needs an authenticated CLI and runs outside CI.

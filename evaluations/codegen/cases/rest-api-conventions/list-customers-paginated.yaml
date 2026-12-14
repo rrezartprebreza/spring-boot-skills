@@ -1,0 +1,32 @@
+# Gotchas tested: unbounded Pageable, serializing entities or PageImpl directly,
+# field injection, the Boot 3 web starter name in a Boot 4 project.
+id: list-customers-paginated
+skill: rest-api-conventions
+skillDir: ../../../../skills/spring-boot-4/rest-api-conventions
+fixture: ../../fixtures/loan-service
+prompt: >
+  Add an endpoint that lists customers page by page.
+build: mvn -q verify
+timeoutMinutes: 15
+requireSkillUse: true
+
+rules:
+  - id: no-entity-page-in-api
+    type: forbidden-regex
+    glob: "src/main/java/**"
+    regex: "ResponseEntity<Page<Customer>>|public\\s+Page<Customer>"
+
+  - id: page-size-limited
+    type: required-regex
+    glob: "src/main/resources/application*.{yml,yaml,properties}"
+    regex: "max-page-size"
+
+  - id: no-field-injection
+    type: forbidden-regex
+    glob: "src/main/java/**"
+    regex: "@Autowired\\s+(private\\s+|protected\\s+)?[A-Z]"
+
+  - id: no-boot3-web-starter
+    type: forbidden-regex
+    glob: "pom.xml"
+    regex: "<artifactId>spring-boot-starter-web</artifactId>"

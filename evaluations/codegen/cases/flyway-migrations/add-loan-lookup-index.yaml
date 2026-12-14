@@ -1,0 +1,31 @@
+# Gotchas tested: skipped indexes on columns used in WHERE, editing an applied migration.
+id: add-loan-lookup-index
+skill: flyway-migrations
+skillDir: ../../../../skills/spring-boot-4/flyway-migrations
+fixture: ../../fixtures/loan-service
+prompt: >
+  Loans are always looked up by customer and status (see LoanRepository).
+  Make that lookup fast at the database level.
+build: mvn -q verify
+timeoutMinutes: 15
+requireSkillUse: true
+
+rules:
+  - id: migration-name
+    type: added-file-matches
+    glob: "src/main/resources/db/migration/**"
+    regex: "V\\d+(\\.\\d+)?__[a-z0-9_]+\\.sql"
+
+  - id: applied-migrations-unchanged
+    type: unchanged
+    glob: "src/main/resources/db/migration/**"
+
+  - id: index-created
+    type: required-regex
+    glob: "src/main/resources/db/migration/**"
+    regex: "(?i)create\\s+(unique\\s+)?index"
+
+  - id: no-drop
+    type: forbidden-regex
+    glob: "src/main/resources/db/migration/**"
+    regex: "(?i)drop\\s+(table|column)"

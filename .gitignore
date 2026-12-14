@@ -7,3 +7,4 @@ target/
 evaluations/results/
 .venv/
 dist/
+evaluations/codegen/results/
