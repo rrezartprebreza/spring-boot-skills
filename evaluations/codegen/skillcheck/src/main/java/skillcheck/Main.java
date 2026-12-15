@@ -80,7 +80,13 @@ public final class Main {
         Path runsFile = out.resolve("runs.jsonl");
 
         for (Path file : caseFiles) {
-            TestCase tc = YAML.readValue(file.toFile(), TestCase.class);
+            // Overlays and reference solutions can contain YAML files of their own (application.yml):
+            // only files that look like a test case are cases.
+            var node = YAML.readTree(file.toFile());
+            if (node == null || !node.isObject() || !node.hasNonNull("prompt") || !node.hasNonNull("fixture")) {
+                continue;
+            }
+            TestCase tc = YAML.treeToValue(node, TestCase.class);
             if (onlySkills != null && !onlySkills.contains(tc.skill())) {
                 continue;
             }
