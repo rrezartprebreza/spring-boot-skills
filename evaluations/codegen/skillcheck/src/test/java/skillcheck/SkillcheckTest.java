@@ -94,6 +94,37 @@ class SkillcheckTest {
     }
 
     @Test
+    void checkCopiesHiddenFilesInBeforeRunningItsCommand(@TempDir Path root) throws Exception {
+        Path caseDir = root.resolve("case");
+        Path ws = root.resolve("ws");
+        write(caseDir, "hidden/src/test/HiddenTest.txt", "secret test");
+        Files.createDirectories(ws);
+        Path log = root.resolve("check.log");
+
+        var present = new TestCase.Check("hidden", "hidden", "test -f src/test/HiddenTest.txt", 1);
+        var missing = new TestCase.Check("other", null, "test -f src/test/Nope.txt", 1);
+
+        org.junit.jupiter.api.Assumptions.assumeFalse(System.getProperty("os.name").toLowerCase().contains("win"));
+        assertTrue(Checks.command(ws, caseDir, present, 1, log));
+        assertFalse(Checks.command(ws, caseDir, missing, 1, log));
+    }
+
+    @Test
+    void readsTheAiReviewScoreFromClaudeJsonOutput() {
+        String out = "{\"type\":\"result\",\"result\":\"Here you go:\\n{\\\"items\\\":[],\\\"score\\\":0.75}\"}";
+        assertEquals(75.0, AiReviewer.parse(out));
+        assertEquals(null, AiReviewer.parse("{\"result\":\"no json here\"}"));
+    }
+
+    @Test
+    void flagsWithoutValuesAreTrue() {
+        Map<String, String> o = Main.options(new String[]{"run", "--review", "--runs", "2", "--skills", "a,b"});
+        assertEquals("true", o.get("review"));
+        assertEquals("2", o.get("runs"));
+        assertEquals("a,b", o.get("skills"));
+    }
+
+    @Test
     void dropOf15PointsIsWorse() {
         var base = List.of(summary("flyway-migrations", 86), summary("rest-api-conventions", 88));
         var now = List.of(summary("flyway-migrations", 64), summary("rest-api-conventions", 92),
@@ -115,7 +146,7 @@ class SkillcheckTest {
     }
 
     private static Report.SkillSummary summary(String skill, double rate) {
-        return new Report.SkillSummary(skill, "abc", "claude", 25, 0, rate, 0, Map.of());
+        return new Report.SkillSummary(skill, "abc", "claude", 25, 0, rate, 0, Map.of(), null);
     }
 
     private static void write(Path root, String rel, String content) throws Exception {

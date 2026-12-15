@@ -27,8 +27,10 @@ final class Workspace {
     static Path prepare(Path fixture, Path skillDir, String skillName) throws IOException {
         Path ws = Files.createTempDirectory("skillcheck-");
         copyTree(fixture, ws);
-        // Claude Code loads project skills from .claude/skills/<name>/SKILL.md
+        // Claude Code loads project skills from .claude/skills/<name>/SKILL.md;
+        // Codex and other agents that follow the open skills layout use .agents/skills/<name>/.
         copyTree(skillDir, ws.resolve(".claude").resolve("skills").resolve(skillName));
+        copyTree(skillDir, ws.resolve(".agents").resolve("skills").resolve(skillName));
         return ws;
     }
 
@@ -56,7 +58,7 @@ final class Workspace {
         try (Stream<Path> files = Files.walk(root)) {
             files.filter(Files::isRegularFile).forEach(p -> {
                 Path rel = root.relativize(p);
-                if (skipped(rel) || rel.startsWith(".claude")) {
+                if (skipped(rel) || rel.startsWith(".claude") || rel.startsWith(".agents")) {
                     return;
                 }
                 result.put(rel.toString().replace('\\', '/'), sha256(p));

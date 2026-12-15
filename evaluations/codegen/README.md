@@ -8,26 +8,30 @@ decide whether each run passed.
 For every test case and every run:
 
 1. `skillcheck` copies the starting project (`fixtures/loan-service`) to a temporary folder.
-2. It installs the skill under test in `.claude/skills/<name>/`.
-3. It runs Claude Code headless with the task prompt. The prompt does not name the skill.
-4. It checks the result:
+2. It installs the skill under test in `.claude/skills/<name>/` and `.agents/skills/<name>/`.
+3. It runs the agent headless with the task prompt. The prompt does not name the skill.
+4. It checks the result, from most to least objective:
    - **Build and tests**: `mvn -q verify` passes. The fixture runs with `ddl-auto=validate`,
      so entities and Flyway migrations must agree.
+   - **Hidden tests and tool checks**: files the agent never saw (tests, ArchUnit rules) are
+     copied in, then a command must exit with 0.
    - **Rules**: checks on the files the agent added or changed, taken from the skill's Gotchas.
-   - **Skill used**: the agent called the skill or read its files.
+   - **Skill used**: the agent called the skill under test or read its files.
+   - **AI review** (optional, `--review`): a rubric score, reported separately. It never
+     decides whether a run passed.
 5. It records cost and time, then deletes the temporary folder.
 
-A run passes when the build passes, every rule passes and the skill was used. Each case runs
-several times because agent output varies. The pass rate per skill is compared with a saved
+A run passes when the build, every check and every rule pass and the skill was used. Each case
+runs several times because agent output varies. The pass rate per skill is compared with a saved
 baseline: a drop of 15 percentage points or more is marked **Worse**.
 
 ## Cases
 
 | Skill | Case | What it checks |
 | --- | --- | --- |
-| flyway-migrations | `add-customer-email` | `NOT NULL` column without default, edited applied migration, file naming |
-| flyway-migrations | `add-loan-lookup-index` | missing index on columns used in `WHERE` |
-| flyway-migrations | `rename-customer-name` | direct `RENAME COLUMN` or `DROP COLUMN` during a rolling deploy |
+| flyway-migrations | `add-customer-email` | `NOT NULL` column without default, edited applied migration, file naming; hidden test migrates real existing rows |
+| flyway-migrations | `add-loan-lookup-index` | missing index on columns used in `WHERE`; hidden test reads the database's indexes |
+| flyway-migrations | `rename-customer-name` | direct `RENAME COLUMN` or `DROP COLUMN` during a rolling deploy; hidden test runs the old version's insert |
 | rest-api-conventions | `list-customers-paginated` | unbounded `Pageable`, entity `Page` in the API, field injection, Boot 3 web starter |
 
 ## Run
@@ -87,9 +91,16 @@ After an intended improvement, update the baseline in the same pull request: cop
 
 ## Writing a case
 
-Copy a file in `cases/` and change the prompt and rules. Turn each relevant Gotcha in the
-skill into a rule. Regex rules ignore comments in `.sql` and `.java` files, so a comment that
-plans a later `DROP COLUMN` does not count as one.
+Copy a file in `cases/` and change the prompt, rules and checks. Turn each relevant Gotcha in the
+skill into a rule or a hidden test.
+
+| Field | Purpose |
+| --- | --- |
+| `fixture`, `build` | Starting project and the command that must pass (`mvn -q verify`, `dotnet test`, `npm test`) |
+| `rules` | Pattern checks on added or changed files (table below) |
+| `checks` | Commands that must exit with 0; `overlay` copies a folder in first (hidden tests) |
+| `reference` | A known-good solution, used by the self-checks |
+| `review.rubric` | Items for the optional AI review |
 
 | Rule type | Passes when |
 | --- | --- |
@@ -97,6 +108,60 @@ plans a later `DROP COLUMN` does not count as one.
 | `unchanged` | every file that existed under `glob` is unchanged |
 | `forbidden-regex` | no added or changed file under `glob` contains `regex` |
 | `required-regex` | at least one added or changed file under `glob` contains `regex` |
+
+Regex rules ignore comments in `.sql` and `.java` files, so a comment that plans a later
+`DROP COLUMN` does not count as one.
+
+`checks` work with any language or tool. Examples:
+
+```yaml
+checks:
+  - id: hidden-tests            # tests the agent never saw
+    overlay: hidden/my-task
+    command: mvn -q test -Dtest='Hidden*'
+  - id: architecture            # ArchUnit rules, also hidden
+    overlay: hidden/archunit
+    command: mvn -q test -Dtest='*ArchitectureTest'
+  - id: style
+    command: mvn -q checkstyle:check
+  - id: test-strength           # mutation testing of the tests the agent wrote
+    command: mvn -q org.pitest:pitest-maven:mutationCoverage -DmutationThreshold=60
+  - id: dotnet-tests            # a .NET project
+    command: dotnet test --nologo
+  - id: web-lint                # a JavaScript or TypeScript project
+    command: npm run lint && npm test
+```
+
+### Self-check a case before spending model usage
+
+```sh
+# The known-good solution must pass every check, hidden tests included
+java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent reference --expect pass
+# The unchanged project must fail, so the checks really detect the task
+java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent none --expect fail
+```
+
+Both run in the Validate workflow on every pull request, with no model calls.
+
+### Other agents
+
+Claude Code is built in. Any other command-line agent runs through `--agent command`; the
+command reads the task from `$SKILLCHECK_PROMPT`. Skills are also installed in `.agents/skills/`.
+For example (check your agent's own flags for non-interactive runs):
+
+```sh
+java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 2 \
+  --agent command --agent-name codex --agent-cmd 'codex exec "$SKILLCHECK_PROMPT"'
+```
+
+For a generic agent, "skill used" counts only when its output names the skill folder;
+otherwise it is not required.
+
+### AI review
+
+Add `--review` (and optionally `--review-model <model>`) to score each run against the case's
+`review.rubric` with Claude Code. The reviewer sees only the task, the rubric and the changed
+files. Its average shows as a separate "AI review" column and never changes pass or fail.
 
 ## Limits
 
@@ -108,4 +173,4 @@ plans a later `DROP COLUMN` does not count as one.
   test counts as "skill used".
 - Model calls run in CI only through the opt-in workflow above. A case without reviewed results
   is unverified, not passed.
-- Codex support is planned through the same `AgentRunner` interface.
+- Hidden tests and self-checks are only as good as the reference solutions; review them like code.

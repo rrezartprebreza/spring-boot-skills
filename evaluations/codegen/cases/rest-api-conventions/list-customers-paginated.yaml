@@ -30,3 +30,12 @@ rules:
     type: forbidden-regex
     glob: "pom.xml"
     regex: "<artifactId>spring-boot-starter-web</artifactId>"
+
+reference: reference/list-customers-paginated
+
+review:
+  rubric:
+    - The endpoint returns DTOs in a stable page format, not JPA entities or PageImpl.
+    - The page size has a maximum, so a client cannot request an unbounded page.
+    - It follows the existing controller's style (constructor injection, URL under /api/customers).
+    - No unrelated changes.

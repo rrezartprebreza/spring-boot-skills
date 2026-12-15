@@ -59,10 +59,15 @@ jobs:
       - name: Compile Spring Boot 4 MCP example
         run: mvn --batch-mode --no-transfer-progress -f verification/spring-boot-4-mcp/pom.xml package
 
-      - name: Test the code-generation checker and its fixture (no model calls)
+      - name: Test the code-generation checker and self-check its cases (no model calls)
+        working-directory: evaluations/codegen
         run: |
-          mvn --batch-mode --no-transfer-progress -f evaluations/codegen/skillcheck/pom.xml package
-          mvn --batch-mode --no-transfer-progress -f evaluations/codegen/fixtures/loan-service/pom.xml verify
+          mvn --batch-mode --no-transfer-progress -f skillcheck/pom.xml package
+          mvn --batch-mode --no-transfer-progress -f fixtures/loan-service/pom.xml verify
+          # Each case's known-good solution must pass every check, hidden tests included,
+          # and the unchanged project must fail, so the checks really detect the task.
+          java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent reference --expect pass --out /tmp/selfcheck
+          java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent none --expect fail --out /tmp/selfcheck
 
       - name: Validate Claude marketplace manifest
         run: python3 -m json.tool .claude-plugin/marketplace.json > /dev/null

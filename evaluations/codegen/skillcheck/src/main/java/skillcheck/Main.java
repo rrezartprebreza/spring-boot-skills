@@ -17,7 +17,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * skillcheck run     --cases cases/ [--runs 5] [--agent claude] [--out results/] [--budget 2.0] [--claude-bin path]
+ * skillcheck run     --cases cases/ [--runs 5] [--agent claude|command] [--out results/] [--budget 2.0]
+ *                    [--claude-bin path] [--skills a,b] [--review] [--review-model m]
+ *                    [--agent-cmd 'cmd using $SKILLCHECK_PROMPT'] [--agent-name codex]
  * skillcheck compare --baseline baselines/claude.json --current results/<run>/summary.json [--threshold 15]
  *
  * compare exits with code 1 when any skill is Worse, so a pipeline can fail on it.
@@ -53,6 +55,9 @@ public final class Main {
         int runs = Integer.parseInt(o.getOrDefault("runs", "5"));
         double budget = Double.parseDouble(o.getOrDefault("budget", "2.0"));
         AgentRunner agent = agent(o.getOrDefault("agent", "claude"), o);
+        AiReviewer reviewer = o.containsKey("review")
+                ? new AiReviewer(claudeBin(o), o.get("review-model"))
+                : null;
         String stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
         Path out = Path.of(o.getOrDefault("out", "results")).resolve(stamp + "-" + agent.name());
         Files.createDirectories(out);
@@ -92,8 +97,19 @@ public final class Main {
                     Path logs = out.resolve("logs").resolve(tc.skill()).resolve(tc.id() + "-" + i);
                     Files.createDirectories(logs);
 
-                    AgentRunner.AgentRun ar = agent.run(ws, tc.prompt(), tc.skill(), tc.timeout(), budget,
-                            logs.resolve("agent.jsonl"));
+                    AgentRunner.AgentRun ar;
+                    if (agent instanceof SelfCheck self) {
+                        // Validate the case itself: a known-good solution must pass, no change must fail.
+                        if (self.applyReference()) {
+                            if (tc.reference() == null) {
+                                throw new IllegalArgumentException("Case " + tc.id() + " has no reference solution");
+                            }
+                            Workspace.copyTree(base.resolve(tc.reference()).normalize(), ws);
+                        }
+                        ar = new AgentRunner.AgentRun(0, false, true, 0, 0, null, false);
+                    } else {
+                        ar = agent.run(ws, tc.prompt(), tc.skill(), tc.timeout(), budget, logs.resolve("agent.jsonl"));
+                    }
                     if (ar.agentError() != null) {
                         System.out.println("STOPPED");
                         System.err.println("\nThe agent could not run: " + ar.agentError()
@@ -103,17 +119,33 @@ public final class Main {
                     }
                     Map<String, String> after = Workspace.snapshot(ws);
 
+                    // 1. The agent's own result must build and pass its tests.
                     boolean build = !ar.timedOut() && Checks.build(ws, tc.build(), tc.timeout(), logs.resolve("build.log"));
+                    // 2. Rules on the files the agent added or changed.
                     Map<String, Boolean> rules = Checks.rules(tc.rulesOrEmpty(), before, after, ws);
-                    boolean passed = build && !rules.containsValue(false)
-                            && (!tc.skillUseRequired() || ar.skillUsed());
+                    // 3. Optional AI review, before overlays change the project. Never decides pass/fail.
+                    Double review = null;
+                    if (reviewer != null && tc.review() != null && tc.review().rubric() != null && !ar.timedOut()) {
+                        review = reviewer.review(tc.prompt(), tc.review().rubric(),
+                                AiReviewer.changes(ws, before, after), logs.resolve("review.json"));
+                    }
+                    // 4. Commands: hidden tests, static analysis, mutation tests, any tool.
+                    Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+                    for (TestCase.Check check : tc.checksOrEmpty()) {
+                        checks.put(check.id(), !ar.timedOut() && Checks.command(ws, base, check, tc.timeout(),
+                                logs.resolve("check-" + check.id() + ".log")));
+                    }
+                    boolean skillOk = !tc.skillUseRequired() || !ar.skillUseKnown() || ar.skillUsed();
+                    boolean passed = build && !rules.containsValue(false) && !checks.containsValue(false) && skillOk;
 
                     var r = new Report.RunResult(tc.id(), tc.skill(), version, agent.name(), i, passed, build,
-                            ar.skillUsed(), rules, ar.costUsd(), ar.durationMs(), ar.timedOut(), Instant.now().toString());
+                            ar.skillUsed(), rules, checks, review, ar.costUsd(), ar.durationMs(), ar.timedOut(),
+                            Instant.now().toString());
                     results.add(r);
                     Files.writeString(runsFile, JSONL.writeValueAsString(r) + "\n",
                             java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-                    System.out.println(passed ? "PASS" : "FAIL" + failReason(r));
+                    System.out.println((passed ? "PASS" : "FAIL" + failReason(r))
+                            + (review == null ? "" : "  [AI review " + review + "%]"));
                 } finally {
                     Workspace.delete(ws);
                 }
@@ -131,6 +163,20 @@ public final class Main {
         System.out.println();
         System.out.println(table);
         System.out.println("Results: " + out.toAbsolutePath());
+
+        // --expect pass|fail: for self-checks in CI. A reference solution must pass every run;
+        // no change must fail every run. Exit 4 when a run does not match.
+        String expect = o.get("expect");
+        if (expect != null) {
+            boolean wantPass = expect.equals("pass");
+            List<String> wrong = results.stream().filter(r -> r.passed() != wantPass)
+                    .map(r -> r.skill() + "/" + r.caseId()).toList();
+            if (!wrong.isEmpty()) {
+                System.err.println("Expected every run to " + expect + ", but these did not: " + wrong);
+                return 4;
+            }
+            System.out.println("All runs " + (wantPass ? "passed" : "failed") + " as expected.");
+        }
         return 0;
     }
 
@@ -153,11 +199,26 @@ public final class Main {
 
     private static AgentRunner agent(String name, Map<String, String> o) {
         return switch (name) {
-            case "claude" -> new ClaudeCodeRunner(o.getOrDefault("claude-bin",
-                    System.getenv().getOrDefault("SKILLCHECK_CLAUDE", "claude")));
-            // case "codex" -> new CodexRunner();  // next step: same interface, runs `codex exec`
-            default -> throw new IllegalArgumentException("Unknown agent: " + name);
+            case "claude" -> new ClaudeCodeRunner(claudeBin(o));
+            // Any other agent (Codex, Gemini, Copilot CLI, ...): a shell command that reads $SKILLCHECK_PROMPT.
+            case "command" -> new CommandAgentRunner(o.getOrDefault("agent-name", "command"), require(o, "agent-cmd"));
+            // Self-checks for the test cases, no AI: a known-good solution must pass, no change must fail.
+            case "reference" -> new SelfCheck("reference", true);
+            case "none" -> new SelfCheck("none", false);
+            default -> throw new IllegalArgumentException("Unknown agent: " + name + " (use claude, command, reference or none)");
         };
+    }
+
+    /** Not an agent: applies the case's reference solution, or nothing, to check the case itself. */
+    record SelfCheck(String name, boolean applyReference) implements AgentRunner {
+        @Override
+        public AgentRun run(Path ws, String prompt, String skill, int timeoutMinutes, double maxBudgetUsd, Path logFile) {
+            throw new UnsupportedOperationException("handled in Main.run");
+        }
+    }
+
+    private static String claudeBin(Map<String, String> o) {
+        return o.getOrDefault("claude-bin", System.getenv().getOrDefault("SKILLCHECK_CLAUDE", "claude"));
     }
 
     private static String failReason(Report.RunResult r) {
@@ -168,14 +229,19 @@ public final class Main {
         r.rules().forEach((id, ok) -> {
             if (!ok) why.add(id);
         });
+        r.checks().forEach((id, ok) -> {
+            if (!ok) why.add(id);
+        });
         return why.isEmpty() ? "" : "  (" + String.join(", ", why) + ")";
     }
 
-    private static Map<String, String> options(String[] args) {
+    /** --key value pairs; a --flag with no value (for example --review) is stored as "true". */
+    static Map<String, String> options(String[] args) {
         Map<String, String> o = new HashMap<>();
-        for (int i = 1; i < args.length - 1; i++) {
+        for (int i = 1; i < args.length; i++) {
             if (args[i].startsWith("--")) {
-                o.put(args[i].substring(2), args[++i]);
+                boolean hasValue = i + 1 < args.length && !args[i + 1].startsWith("--");
+                o.put(args[i].substring(2), hasValue ? args[++i] : "true");
             }
         }
         return o;
@@ -191,7 +257,9 @@ public final class Main {
 
     private static void usage() {
         System.err.println("""
-                skillcheck run     --cases <dir> [--runs 5] [--agent claude] [--out results] [--budget 2.0] [--claude-bin <path>] [--skills a,b]
+                skillcheck run     --cases <dir> [--runs 5] [--agent claude|command|reference|none] [--out results] [--budget 2.0]
+                                   [--claude-bin <path>] [--skills a,b] [--review] [--review-model <model>]
+                                   [--agent-cmd '<command using $SKILLCHECK_PROMPT>'] [--agent-name <name>] [--expect pass|fail]
                 skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
     }
 }

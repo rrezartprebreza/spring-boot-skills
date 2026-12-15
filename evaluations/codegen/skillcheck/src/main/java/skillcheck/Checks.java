@@ -37,6 +37,23 @@ final class Checks {
         return p.exitValue() == 0;
     }
 
+    /**
+     * Copies the check's overlay (for example hidden tests) into the project, then runs its command.
+     * Passes on exit code 0. Overlays stay in place, so later checks see them too.
+     */
+    static boolean command(Path ws, Path caseDir, TestCase.Check check, int defaultTimeout, Path logFile)
+            throws Exception {
+        if (check.overlay() != null && !check.overlay().isBlank()) {
+            Path overlay = caseDir.resolve(check.overlay()).normalize();
+            if (!Files.isDirectory(overlay)) {
+                throw new IllegalArgumentException("Overlay folder not found for check " + check.id() + ": " + overlay);
+            }
+            Workspace.copyTree(overlay, ws);
+        }
+        int timeout = check.timeoutMinutes() == null ? defaultTimeout : check.timeoutMinutes();
+        return build(ws, check.command(), timeout, logFile);
+    }
+
     /** Rule id to passed, in the order the rules are written. */
     static Map<String, Boolean> rules(List<TestCase.Rule> rules, Map<String, String> before,
                                       Map<String, String> after, Path ws) throws IOException {

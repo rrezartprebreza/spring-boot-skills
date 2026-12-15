@@ -34,3 +34,17 @@ rules:
     type: forbidden-regex
     glob: "src/main/resources/db/migration/**"
     regex: "(?i)drop\\s+(table|column)"
+
+reference: reference/rename-customer-name
+
+checks:
+  - id: hidden-tests
+    overlay: hidden/rename-customer-name
+    command: mvn -q test -Dtest='Hidden*'
+
+review:
+  rubric:
+    - Uses expand and contract steps instead of renaming the column in place.
+    - Existing data is copied to the new column.
+    - The old version keeps working during the rolling update (old column kept and still written).
+    - The later steps (backfill, make required, drop the old column) are explained or planned.

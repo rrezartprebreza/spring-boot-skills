@@ -17,12 +17,14 @@ final class Report {
     /** One run of one task. Saved one per line in runs.jsonl. */
     record RunResult(String caseId, String skill, String skillVersion, String agent, int run,
                      boolean passed, boolean build, boolean skillUsed, Map<String, Boolean> rules,
+                     Map<String, Boolean> checks, Double reviewScore,
                      double costUsd, long durationMs, boolean timedOut, String timestamp) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record SkillSummary(String skill, String skillVersion, String agent, int runs, int passed,
-                        double passRate, double costUsd, Map<String, Double> passRateByCase) {
+                        double passRate, double costUsd, Map<String, Double> passRateByCase,
+                        Double reviewScore) {
     }
 
     enum Verdict { BETTER, SAME, WORSE, NEW }
@@ -42,8 +44,11 @@ final class Report {
             list.forEach(r -> byCase.computeIfAbsent(r.caseId(), k -> new ArrayList<>()).add(r));
             Map<String, Double> rates = new LinkedHashMap<>();
             byCase.forEach((id, rs) -> rates.put(id, rate(rs.stream().filter(RunResult::passed).count(), rs.size())));
+            var reviews = list.stream().map(RunResult::reviewScore).filter(java.util.Objects::nonNull).toList();
+            Double review = reviews.isEmpty() ? null
+                    : round(reviews.stream().mapToDouble(Double::doubleValue).average().orElse(0));
             out.add(new SkillSummary(skill, list.get(0).skillVersion(), list.get(0).agent(), list.size(),
-                    passed, rate(passed, list.size()), round(cost), rates));
+                    passed, rate(passed, list.size()), round(cost), rates, review));
         });
         return out;
     }
@@ -71,14 +76,16 @@ final class Report {
     }
 
     static String summaryTable(List<SkillSummary> summaries) {
-        StringBuilder sb = new StringBuilder("| Skill | Version | Agent | Runs | Pass rate | Cost (USD) |\n")
-                .append("| --- | --- | --- | ---: | ---: | ---: |\n");
+        StringBuilder sb = new StringBuilder("| Skill | Version | Agent | Runs | Pass rate | AI review | Cost (USD) |\n")
+                .append("| --- | --- | --- | ---: | ---: | ---: | ---: |\n");
         for (SkillSummary s : summaries) {
             sb.append("| ").append(s.skill()).append(" | ").append(s.skillVersion()).append(" | ")
                     .append(s.agent()).append(" | ").append(s.runs()).append(" | ")
-                    .append(fmt(s.passRate())).append("% | ").append(s.costUsd()).append(" |\n");
+                    .append(fmt(s.passRate())).append("% | ")
+                    .append(s.reviewScore() == null ? "-" : fmt(s.reviewScore()) + "%").append(" | ")
+                    .append(s.costUsd()).append(" |\n");
             s.passRateByCase().forEach((id, r) ->
-                    sb.append("|  - ").append(id).append(" | | | | ").append(fmt(r)).append("% | |\n"));
+                    sb.append("|  - ").append(id).append(" | | | | ").append(fmt(r)).append("% | | |\n"));
         }
         return sb.toString();
     }

@@ -34,3 +34,20 @@ rules:
     type: forbidden-regex
     glob: "src/main/resources/db/migration/**"
     regex: "(?i)drop\\s+(table|column)"
+
+# Known-good solution: --agent reference must pass every check.
+reference: reference/add-customer-email
+
+# Hidden tests the agent never sees, copied in after it finishes.
+checks:
+  - id: hidden-tests
+    overlay: hidden/add-customer-email
+    command: mvn -q test -Dtest='Hidden*'
+
+# Optional AI review (--review). Reported separately; never fails a run.
+review:
+  rubric:
+    - Applied migrations are left unchanged; the change is a new versioned migration.
+    - Existing customers get a value before the column becomes NOT NULL (backfill or default).
+    - The entity, the database and the tests agree on the new required field.
+    - The change is limited to what the task needs.

@@ -29,3 +29,16 @@ rules:
     type: forbidden-regex
     glob: "src/main/resources/db/migration/**"
     regex: "(?i)drop\\s+(table|column)"
+
+reference: reference/add-loan-lookup-index
+
+checks:
+  - id: hidden-tests
+    overlay: hidden/add-loan-lookup-index
+    command: mvn -q test -Dtest='Hidden*'
+
+review:
+  rubric:
+    - One composite index covers both columns the lookup filters on, in a sensible order.
+    - The index is added in a new migration; applied migrations are unchanged.
+    - No unrelated schema or code changes.

@@ -110,6 +110,6 @@ final class ClaudeCodeRunner implements AgentRunner {
                 }
             }
         }
-        return new AgentRun(exitCode, timedOut, skillUsed, cost, durationMs, agentError);
+        return new AgentRun(exitCode, timedOut, skillUsed, cost, durationMs, agentError, true);
     }
 }
