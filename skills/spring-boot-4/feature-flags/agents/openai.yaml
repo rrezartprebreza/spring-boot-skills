@@ -1,0 +1,4 @@
+interface:
+  display_name: "Feature Flags (Boot 4)"
+  short_description: "Roll out changes with stable targeting and fallback"
+  default_prompt: "Use $feature-flags to roll out changes with stable targeting and fallback in this Spring Boot 4 project and verify the failure path."

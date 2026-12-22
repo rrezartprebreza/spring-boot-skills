@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
  * so no quoting of the prompt is needed. Example:
  *   --agent command --agent-name codex --agent-cmd 'codex exec "$SKILLCHECK_PROMPT"'
  *
- * Skill use is known only when the agent's output mentions the installed skill folder.
+ * Free-form output is not reliable evidence of skill use.
  */
 final class CommandAgentRunner implements AgentRunner {
 
@@ -54,13 +54,10 @@ final class CommandAgentRunner implements AgentRunner {
         long wallMs = System.currentTimeMillis() - start;
         int exit = finished ? process.exitValue() : -1;
 
-        String output = Files.readString(logFile);
-        boolean mentioned = output.contains(".agents/skills/" + skill) || output.contains(".claude/skills/" + skill);
-
         // 126/127: the shell could not find or start the agent, so nothing was tested.
         String error = (exit == 126 || exit == 127)
                 ? "agent command could not start (exit " + exit + "): " + command
                 : null;
-        return new AgentRun(exit, !finished, mentioned, 0, wallMs, error, mentioned);
+        return new AgentRun(exit, !finished, false, 0, wallMs, error, false);
     }
 }

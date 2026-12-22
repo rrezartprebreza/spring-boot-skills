@@ -14,7 +14,7 @@
   "interface": {
     "displayName": "Spring Boot 4 Skills",
     "shortDescription": "Spring Boot 4 guidance for Java coding agents.",
-    "longDescription": "46 Spring Boot 4 skills for Codex, including architecture, migration, API, persistence, messaging, security, testing, verification, JVM diagnostics, scaffolding, Spring AI, MCP and Framework 7.",
+    "longDescription": "56 Spring Boot 4 skills for Codex, including architecture, migration, API, persistence, messaging, security, testing, verification, JVM diagnostics, scaffolding, Spring AI, MCP and Framework 7.",
     "developerName": "Rrezart Prebreza",
     "category": "Development",
     "capabilities": ["Read", "Write"],

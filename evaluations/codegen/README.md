@@ -2,7 +2,7 @@
 
 These evaluations check what an agent actually changes in a project when a skill is installed.
 They complement the [response-level evaluations](../README.md), which check reasoning in a
-tool-free answer. Here the agent edits a real Spring Boot 4 project, and deterministic checks
+tool-free answer. Here the agent edits a Spring Boot 3 or 4 project, and deterministic checks
 decide whether each run passed.
 
 For every test case and every run:
@@ -19,7 +19,7 @@ For every test case and every run:
    - **Skill used**: the agent called the skill under test or read its files.
    - **AI review** (optional, `--review`): a rubric score, reported separately. It never
      decides whether a run passed.
-5. It records cost and time, then deletes the temporary folder.
+5. It records time and, when reported by Claude, cost, then deletes the temporary folder.
 
 A run passes when the build, every check and every rule pass and the skill was used. Each case
 runs several times because agent output varies. The pass rate per skill is compared with a saved
@@ -32,28 +32,48 @@ baseline: a drop of 15 percentage points or more is marked **Worse**.
 | flyway-migrations | `add-customer-email` | `NOT NULL` column without default, edited applied migration, file naming; hidden test migrates real existing rows |
 | flyway-migrations | `add-loan-lookup-index` | missing index on columns used in `WHERE`; hidden test reads the database's indexes |
 | flyway-migrations | `rename-customer-name` | direct `RENAME COLUMN` or `DROP COLUMN` during a rolling deploy; hidden test runs the old version's insert |
-| rest-api-conventions | `list-customers-paginated` | unbounded `Pageable`, entity `Page` in the API, field injection, Boot 3 web starter |
+| rest-api-conventions | `list-customers-paginated` | HTTP page contents, metadata and size cap; entity exposure, field injection and Boot 4 starter choice |
 
 ## Run
 
-Requirements: Java 17+, Maven, and Claude Code installed and signed in.
-Runs use your normal model usage; `--budget` caps each run (default 2 USD).
+For credential-free checks use Java 17+ and Maven. Run from `evaluations/codegen`:
 
 ```sh
-cd evaluations/codegen
 mvn -q -f skillcheck/pom.xml package
-
-# Try one skill cheaply first
-java -jar skillcheck/target/skillcheck.jar run --cases cases/flyway-migrations --runs 2
-
-# Full run
-java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 5
+for boot in 3 4; do
+  java -jar skillcheck/target/skillcheck.jar run --cases cases --boot "$boot" --agent reference --runs 1 --expect pass
+  java -jar skillcheck/target/skillcheck.jar run --cases cases --boot "$boot" --agent none --runs 1 --expect fail
+done
 ```
+
+The shared Java sources use the Boot 4 POM by default. Boot 3 overlays
+`fixtures/boot3/pom.xml` before the snapshot. Case paths substitute `{boot}` and
+rules can specify a numeric `boot` to limit a version-specific check.
+
+### Live runs (billable)
+
+Use a disposable Linux or macOS worker, a signed-in CLI and Docker. Set
+`SKILLCHECK_BUILD_IMAGE` to a reviewed Linux Maven/JDK 17 image pinned by digest
+(`repository@sha256:...`), with sh and mvn on PATH. Pull it before starting.
+Only the temporary project is mounted into build and hidden-test containers. They
+can download dependencies; do not put private data in the fixture. The agent itself
+runs on the worker, not inside these build containers. Review case files and agent
+permissions before use. Never run unreviewed cases with credentials.
+
+```sh
+docker pull "$SKILLCHECK_BUILD_IMAGE"
+java -jar skillcheck/target/skillcheck.jar run --cases cases --skills flyway-migrations --boot 3 --agent codex --model "$CODEX_MODEL" --runs 1
+java -jar skillcheck/target/skillcheck.jar run --cases cases --skills flyway-migrations --boot 4 --agent claude --model "$CLAUDE_MODEL" --runs 1
+```
+
+Choose the same Boot version and case set for a side-by-side review. The default
+`--budget 2` is a per-run Claude limit, not a Codex cap. Configure provider
+limits separately. Use `--codex-bin` for a nonstandard Codex executable.
 
 If the tool cannot find `claude`, pass its full path:
 `--claude-bin "$(which claude)"` (or set `SKILLCHECK_CLAUDE`).
 
-Each run writes `results/<time>-claude/` with `runs.jsonl`, `summary.json`, `summary.md` and,
+Each run writes `results/<time>-boot<major>-<agent>/` with `runs.jsonl`, `summary.json`, `summary.md` and,
 per run, the agent's `agent.jsonl` and `build.log`. The results folder is not committed.
 
 ## Baseline and comparison
@@ -71,23 +91,21 @@ java -jar skillcheck/target/skillcheck.jar compare \
 `compare` prints a Markdown table, writes it to `compare.md` and exits with code 1 when any
 skill is Worse.
 
-## Automatic checks on pull requests
+Comparisons match skill, Boot major, agent and explicit model. A different or
+unspecified model, a different major or legacy results without these fields are
+reported as new, not as a pass against the historical baseline. Inspect individual
+cases: a regression there fails even if the aggregate stays flat. Missing baseline
+cases for a matched skill are an error. Do not invent metadata for prior results.
 
-The [Skill quality workflow](../../.github/workflows/skill-quality.yml) runs on pull requests
-that change `skills/spring-boot-4/**` or `evaluations/codegen/**`:
+## CI
 
-1. `changed-skills.sh` selects only the skills the pull request touches. A change to the
-   checker or the fixture selects every skill with cases.
-2. It runs those cases twice each and compares them with `baselines/claude.json`.
-3. It posts the comparison on the pull request and fails the check if a skill got Worse.
-
-It is opt-in. Add one repository secret to enable it, preferably with a spending limit:
-`ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Without a secret,
-and for pull requests from forks, the workflow skips the model run. You can also start it by
-hand from the Actions tab and choose the skills and the number of runs.
-
-After an intended improvement, update the baseline in the same pull request: copy the new
-`summary.json` from the workflow's artifact to `baselines/claude.json`.
+PRs use only the self-checks. The [manual workflow](../../.github/workflows/skill-quality.yml)
+requires reviewed main. Configure the `skill-evaluations` environment with required
+reviewers, branch restrictions, a pinned `SKILLCHECK_BUILD_IMAGE`, and exact
+`CLAUDE_CODE_VERSION` and/or `CODEX_VERSION` variables. Supply the selected client's
+`ANTHROPIC_API_KEY` or `CODEX_API_KEY` as an environment secret. Only summaries are
+uploaded. Review results before adding a matching `baselines/<agent>.json`.
+No credential or paid run is required for repository validation.
 
 ## Writing a case
 
@@ -132,30 +150,16 @@ checks:
     command: npm run lint && npm test
 ```
 
-### Self-check a case before spending model usage
+### Skill-use evidence
 
-```sh
-# The known-good solution must pass every check, hidden tests included
-java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent reference --expect pass
-# The unchanged project must fail, so the checks really detect the task
-java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 1 --agent none --expect fail
-```
-
-Both run in the Validate workflow on every pull request, with no model calls.
-
-### Other agents
-
-Claude Code is built in. Any other command-line agent runs through `--agent command`; the
-command reads the task from `$SKILLCHECK_PROMPT`. Skills are also installed in `.agents/skills/`.
-For example (check your agent's own flags for non-interactive runs):
-
-```sh
-java -jar skillcheck/target/skillcheck.jar run --cases cases --runs 2 \
-  --agent command --agent-name codex --agent-cmd 'codex exec "$SKILLCHECK_PROMPT"'
-```
-
-For a generic agent, "skill used" counts only when its output names the skill folder;
-otherwise it is not required.
+Codex uses JSONL events from `codex exec` with workspace-write, ephemeral mode
+and user config disabled. Only a recognized successful read of the installed
+SKILL.md counts. Claude requires an exact Skill call or a Read of the skill file.
+These are conservative trace signals, not proof the answer followed the skill.
+A missing or unsupported trace cannot satisfy `requireSkillUse: true`.
+Generic `--agent command` adapters cannot prove use from free text; use them
+only for explicitly code-only cases. The reference and no-change controls test
+the checks, not skill discovery.
 
 ### AI review
 
@@ -167,10 +171,5 @@ files. Its average shows as a separate "AI review" column and never changes pass
 
 - Rules are pattern checks, not proof of correct code. Review failing runs in `agent.jsonl`.
 - Five runs per case give a rough pass rate. Small differences are noise.
-- Runs allow file edits and only the `mvn`, `./mvnw` and `git diff` shell commands.
-- Runs skip your user settings (`--setting-sources project,local`), so an installed copy of
-  these skills, for example from the marketplace plugin, is not loaded. Only the copy under
-  test counts as "skill used".
-- Model calls run in CI only through the opt-in workflow above. A case without reviewed results
-  is unverified, not passed.
+- Claude's shell tool is disabled. Only enable AI review for material approved for that provider.
 - Hidden tests and self-checks are only as good as the reference solutions; review them like code.

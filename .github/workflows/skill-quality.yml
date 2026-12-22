@@ -1,129 +1,90 @@
 name: Skill quality
 
-# Runs the code-generation evaluations for the skills a pull request changes and
-# compares them with evaluations/codegen/baselines/claude.json.
-# Opt-in: it calls a model only when an ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN
-# repository secret is set, and never for pull requests from forks.
-
+# No PR code or PR secrets. Only a maintainer-approved run of reviewed main.
 on:
-  pull_request:
-    paths:
-      - 'skills/spring-boot-4/**'
-      - 'evaluations/codegen/**'
   workflow_dispatch:
     inputs:
+      agent:
+        type: choice
+        options: ['claude', 'codex']
+        required: true
+      boot:
+        type: choice
+        options: ['3', '4']
+        required: true
+      model:
+        type: string
+        description: 'Explicit model ID for the reviewed baseline'
+        required: true
       skills:
-        description: 'Comma-separated skills to test (empty: every skill with cases)'
         type: string
-        default: ''
-      runs:
-        description: 'Runs per case'
-        type: string
-        default: '2'
+        description: 'Comma-separated skill names'
+        default: 'flyway-migrations,rest-api-conventions'
 
 permissions:
   contents: read
-  pull-requests: write
-
-concurrency:
-  group: skill-quality-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   skill-quality:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.ref == 'refs/heads/main'
+    environment: skill-evaluations
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    env:
+      AGENT: ${{ inputs.agent }}
+      SKILLCHECK_BUILD_IMAGE: ${{ vars.SKILLCHECK_BUILD_IMAGE }}
     defaults:
       run:
         working-directory: evaluations/codegen
-    env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-
-      - name: Check for a model credential
-        id: auth
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$CLAUDE_CODE_OAUTH_TOKEN" ]; then
-            echo "::notice::Skill quality check skipped: add an ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN repository secret to enable it."
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Select skills
-        id: select
-        if: steps.auth.outputs.enabled == 'true'
-        env:
-          INPUT_SKILLS: ${{ inputs.skills }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            skills="$INPUT_SKILLS"
-            [ -n "$skills" ] || skills="$(ls -1 cases | paste -sd, -)"
-          else
-            skills="$(bash changed-skills.sh "$BASE_SHA")"
-          fi
-          echo "skills=$skills" >> "$GITHUB_OUTPUT"
-          echo "Skills to test: ${skills:-none}"
-
-      - name: Set up Java
-        if: steps.select.outputs.skills != ''
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "17"
-          cache: maven
-
-      - name: Install Claude Code and build skillcheck
-        if: steps.select.outputs.skills != ''
-        run: |
-          npm install -g @anthropic-ai/claude-code
-          claude --version
-          mvn --batch-mode --no-transfer-progress -q -f skillcheck/pom.xml package
-
-      - name: Run skill checks and compare with the baseline
-        id: check
-        if: steps.select.outputs.skills != ''
+          java-version: '17'
+      - name: Build trusted checker
         env:
-          SKILLS: ${{ steps.select.outputs.skills }}
-          RUNS: ${{ inputs.runs || '2' }}
+          CLAUDE_VERSION: ${{ vars.CLAUDE_CODE_VERSION }}
+          CODEX_VERSION: ${{ vars.CODEX_VERSION }}
         run: |
-          java -jar skillcheck/target/skillcheck.jar run --cases cases --skills "$SKILLS" --runs "$RUNS" --out results --budget 2.0
-          latest="$(ls -d results/*/ | sort | tail -1)"
-          set +e
-          java -jar skillcheck/target/skillcheck.jar compare --baseline baselines/claude.json --current "${latest}summary.json"
-          code=$?
-          set -e
-          { cat "${latest}compare.md"; echo; echo "#### Runs"; echo; cat "${latest}summary.md"; } > report.md
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
-          echo "compare_exit=$code" >> "$GITHUB_OUTPUT"
-
-      - name: Comment on the pull request
-        if: github.event_name == 'pull_request' && steps.check.outputs.compare_exit != ''
+          if [[ "$AGENT" == claude ]]; then CLI_VERSION="$CLAUDE_VERSION"; else CLI_VERSION="$CODEX_VERSION"; fi
+          [[ "$CLI_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SKILLCHECK_BUILD_IMAGE" =~ ^[a-zA-Z0-9][a-zA-Z0-9./_:-]*@sha256:[a-f0-9]{64}$ ]]
+          docker pull "$SKILLCHECK_BUILD_IMAGE"
+          case "$AGENT" in
+            claude) npm install -g "@anthropic-ai/claude-code@$CLI_VERSION" ;;
+            codex) npm install -g "@openai/codex@$CLI_VERSION" ;;
+            *) exit 2 ;;
+          esac
+          mvn -B -ntp -f skillcheck/pom.xml package
+      - name: Evaluate reviewed cases
         env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --body-file report.md
-
-      - name: Upload results
-        if: always() && steps.select.outputs.skills != ''
+          ANTHROPIC_API_KEY: ${{ inputs.agent == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+          CODEX_API_KEY: ${{ inputs.agent == 'codex' && secrets.CODEX_API_KEY || '' }}
+          MODEL: ${{ inputs.model }}
+          BOOT: ${{ inputs.boot }}
+          SKILLS: ${{ inputs.skills }}
+        run: |
+          if [[ "$AGENT" == claude ]]; then
+            test -n "$ANTHROPIC_API_KEY"
+          else
+            test -n "$CODEX_API_KEY"
+          fi
+          java -jar skillcheck/target/skillcheck.jar run --agent "$AGENT" --cases cases --skills "$SKILLS" --boot "$BOOT" --model "$MODEL" --runs 2 --budget 2
+      - name: Compare only matching measurements
+        run: |
+          cat results/*/summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [[ -f "baselines/$AGENT.json" ]]; then
+            java -jar skillcheck/target/skillcheck.jar compare --baseline "baselines/$AGENT.json" --current results/*/summary.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No reviewed baseline for $AGENT. Results are informational." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish summaries only
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: skill-quality-results
-          path: evaluations/codegen/results
+          name: skill-quality-summary
+          path: evaluations/codegen/results/*/summary.json
           if-no-files-found: ignore
-
-      - name: Fail when a skill got worse
-        if: steps.check.outputs.compare_exit != '' && steps.check.outputs.compare_exit != '0'
-        env:
-          CODE: ${{ steps.check.outputs.compare_exit }}
-        run: |
-          echo "::error::A skill scored worse than its baseline (compare exit $CODE). See the job summary."
-          exit 1

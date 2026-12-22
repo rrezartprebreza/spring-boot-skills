@@ -1,0 +1,4 @@
+interface:
+  display_name: "Transactional Outbox (Boot 4)"
+  short_description: "Publish committed events with safe relay retries"
+  default_prompt: "Use $outbox-pattern to publish committed events with safe relay retries in this Spring Boot 4 project and verify the failure path."

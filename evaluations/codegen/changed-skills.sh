@@ -15,7 +15,7 @@ selected=()
 for dir in "$cases_dir"/*/; do
   skill="$(basename "$dir")"
   if grep -qE "^evaluations/codegen/(skillcheck|fixtures)/" <<<"$changed" \
-     || grep -qE "^(skills/spring-boot-4/$skill/|$cases_dir/$skill/)" <<<"$changed"; then
+     || grep -qE "^(skills/spring-boot-[34]/$skill/|$cases_dir/$skill/)" <<<"$changed"; then
     selected+=("$skill")
   fi
 done

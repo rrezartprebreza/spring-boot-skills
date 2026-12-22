@@ -55,7 +55,9 @@ CI runs all four Boot/Java combinations with independent PostgreSQL and Redis se
 The fixture baselines are Boot 3.5.16 and Boot 4.2.0; they do not claim coverage of every minor
 release. Dependency versions are aligned through the respective Boot BOM.
 
-The separate MCP fixture remains available:
+The separate Boot 4 MCP fixture launches a local stdio server with a synthetic order service.
+It negotiates a session, discovers the shipped tool and checks the structured response.
+It does not test remote authentication or the Boot 3 transport:
 
 ```sh
 mvn -f verification/spring-boot-4-mcp/pom.xml package

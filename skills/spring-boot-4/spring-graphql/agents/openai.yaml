@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring GraphQL (Boot 4)"
+  short_description: "Batch field resolution and test GraphQL contracts"
+  default_prompt: "Use $spring-graphql to batch field resolution and test GraphQL contracts in this Spring Boot 4 project and verify the failure path."

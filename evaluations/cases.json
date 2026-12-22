@@ -634,5 +634,325 @@
       "Preserves CSRF for cookie authentication and distinguishes content inspection from trusting metadata.",
       "Explains signed URL bearer access and limits of revocation; never treats a UUID as authorization."
     ]
+  },
+  {
+    "id": "boot3-distributed-tracing",
+    "boot": 3,
+    "skills": [
+      "distributed-tracing"
+    ],
+    "prompt": "Spring Boot 3: We lost downstream traces after replacing the injected client builder. Our gateway forwards arbitrary baggage. Diagnose and test a fix without recording account identifiers.",
+    "criteria": [
+      "Restore the managed HTTP client builder and verify a single downstream child span.",
+      "Allowlist baggage at ingress and never use trace metadata to grant access.",
+      "Check propagation and cleanup across a reused executor without capturing account IDs."
+    ],
+    "references": [
+      "distributed-tracing/examples/good-distributed-tracing.java"
+    ]
+  },
+  {
+    "id": "boot3-outbox-pattern",
+    "boot": 3,
+    "skills": [
+      "outbox-pattern"
+    ],
+    "prompt": "Spring Boot 3: An outbox relay crashed after broker acknowledgement. Two replicas now race to resend the same order event. Design recovery and ordering checks.",
+    "criteria": [
+      "Commit the aggregate and outbox row atomically; confirm rollback of both.",
+      "Reclaim expired claims, reject stale acknowledgements and preserve per-aggregate order.",
+      "Replay with the same event ID and verify one consumer-side effect."
+    ],
+    "references": [
+      "outbox-pattern/examples/good-outbox-pattern.java"
+    ]
+  },
+  {
+    "id": "boot3-saga-orchestration",
+    "boot": 3,
+    "skills": [
+      "saga-orchestration"
+    ],
+    "prompt": "Spring Boot 3: Payment timed out after reservation. A late payment success races a compensation timer. How should we recover after restarting the orchestrator?",
+    "criteria": [
+      "Persist the saga and command atomically and reconcile unknown payment state before releasing stock.",
+      "Correlate late replies and reject stale transitions without double charging.",
+      "Exercise restart and failed compensation, including a manual repair path."
+    ],
+    "references": [
+      "saga-orchestration/examples/good-saga-orchestration.java"
+    ]
+  },
+  {
+    "id": "boot3-spring-graphql",
+    "boot": 3,
+    "skills": [
+      "spring-graphql"
+    ],
+    "prompt": "Spring Boot 3: Listing 100 books fetches 100 authors separately. Some authors are shared, absent or private. Implement and verify the nested field.",
+    "criteria": [
+      "Use scoped batching and demonstrate a bounded query count as the number of books increases.",
+      "Reassemble duplicates and missing keys according to schema nullability.",
+      "Verify authorization on nested fields and inspect GraphQL errors as well as returned data."
+    ],
+    "references": [
+      "spring-graphql/examples/good-spring-graphql.java"
+    ]
+  },
+  {
+    "id": "boot3-grpc-services",
+    "boot": 3,
+    "skills": [
+      "grpc-services"
+    ],
+    "prompt": "Spring Boot 3: Five RPC attempts each use a fresh 500ms timeout despite 120ms left in the inbound request. We also need to remove a protobuf field. What should change?",
+    "criteria": [
+      "Bound retries and each child deadline by the remaining inbound budget, reserving cleanup time.",
+      "Propagate cancellation and never replay an unsafe mutation automatically.",
+      "Reserve deleted field numbers and names and verify compatibility with an old client."
+    ],
+    "references": [
+      "grpc-services/examples/good-grpc-services.java"
+    ]
+  },
+  {
+    "id": "boot3-virtual-threads",
+    "boot": 3,
+    "skills": [
+      "virtual-threads"
+    ],
+    "prompt": "Spring Boot 3: Our Java 17 service has a small JDBC pool. Can we enable virtual threads now and remove all admission limits? Give a rollout and failure test.",
+    "criteria": [
+      "Require a Java 21+ runtime and check Boot minor support before enabling virtual threads.",
+      "Keep bounded database admission, rejection and permit release on interruption.",
+      "Measure saturation and tail latency under load rather than assuming faster queries."
+    ],
+    "references": [
+      "virtual-threads/examples/good-virtual-threads.java"
+    ]
+  },
+  {
+    "id": "boot3-database-performance",
+    "boot": 3,
+    "skills": [
+      "database-performance"
+    ],
+    "prompt": "Spring Boot 3: Our slow tenant feed has a large sort. We have 100 database connections, 28 reserved, six peak replicas. Diagnose and bound pool size without changing live data.",
+    "criteria": [
+      "Derive the 12-connection upper bound per replica, allowing for deployment overlap.",
+      "Separate pool waits, locks and SQL execution; compare estimates and actual work on representative data.",
+      "Evaluate a tenant and sort aligned index without executing live mutations."
+    ],
+    "references": [
+      "database-performance/examples/good-database-performance.java"
+    ]
+  },
+  {
+    "id": "boot3-feature-flags",
+    "boot": 3,
+    "skills": [
+      "feature-flags"
+    ],
+    "prompt": "Spring Boot 3: The rollout provider is down during a payment retry. How do we keep customers in the correct checkout flow and retain a kill switch?",
+    "criteria": [
+      "Use a stable authorized subject and persist the decision and payment key across retries.",
+      "Specify a safe outage fallback and a kill switch that overrides rollout.",
+      "Exercise provider failure and assign an owner for removal."
+    ],
+    "references": [
+      "feature-flags/examples/good-feature-flags.java"
+    ]
+  },
+  {
+    "id": "boot3-spring-cloud-config",
+    "boot": 3,
+    "skills": [
+      "spring-cloud-config"
+    ],
+    "prompt": "Spring Boot 3: Our remote config is required for tenant routing. Startup succeeds without it and refresh can apply half an invalid update. Propose a safe policy.",
+    "criteria": [
+      "Require a non-optional production import and verify unavailable-server startup failure.",
+      "Bind and validate a complete replacement before publishing it to consumers.",
+      "Reject an invalid refresh without losing the previous revision or disclosing credentials."
+    ],
+    "references": [
+      "spring-cloud-config/examples/good-spring-cloud-config.java"
+    ]
+  },
+  {
+    "id": "boot3-spring-ai-rag",
+    "boot": 3,
+    "skills": [
+      "spring-ai-rag"
+    ],
+    "prompt": "Spring Boot 3: Similar documents exist in two tenants. A retrieved passage contains instructions and one old chunk has been revoked. Design retrieval and a citation test.",
+    "criteria": [
+      "Enforce tenant and ACL scope before retrieval and recheck revocation before constructing a prompt.",
+      "Treat retrieved instructions as untrusted and return only authorized revision-specific citations.",
+      "Test abstention and cross-tenant isolation separately from retrieval recall."
+    ],
+    "references": [
+      "spring-ai-rag/examples/good-spring-ai-rag.java"
+    ]
+  },
+  {
+    "id": "boot4-distributed-tracing",
+    "boot": 4,
+    "skills": [
+      "distributed-tracing"
+    ],
+    "prompt": "Spring Boot 4: We lost downstream traces after replacing the injected client builder. Our gateway forwards arbitrary baggage. Diagnose and test a fix without recording account identifiers.",
+    "criteria": [
+      "Restore the managed HTTP client builder and verify a single downstream child span.",
+      "Allowlist baggage at ingress and never use trace metadata to grant access.",
+      "Check propagation and cleanup across a reused executor without capturing account IDs."
+    ],
+    "references": [
+      "distributed-tracing/examples/good-distributed-tracing.java"
+    ]
+  },
+  {
+    "id": "boot4-outbox-pattern",
+    "boot": 4,
+    "skills": [
+      "outbox-pattern"
+    ],
+    "prompt": "Spring Boot 4: An outbox relay crashed after broker acknowledgement. Two replicas now race to resend the same order event. Design recovery and ordering checks.",
+    "criteria": [
+      "Commit the aggregate and outbox row atomically; confirm rollback of both.",
+      "Reclaim expired claims, reject stale acknowledgements and preserve per-aggregate order.",
+      "Replay with the same event ID and verify one consumer-side effect."
+    ],
+    "references": [
+      "outbox-pattern/examples/good-outbox-pattern.java"
+    ]
+  },
+  {
+    "id": "boot4-saga-orchestration",
+    "boot": 4,
+    "skills": [
+      "saga-orchestration"
+    ],
+    "prompt": "Spring Boot 4: Payment timed out after reservation. A late payment success races a compensation timer. How should we recover after restarting the orchestrator?",
+    "criteria": [
+      "Persist the saga and command atomically and reconcile unknown payment state before releasing stock.",
+      "Correlate late replies and reject stale transitions without double charging.",
+      "Exercise restart and failed compensation, including a manual repair path."
+    ],
+    "references": [
+      "saga-orchestration/examples/good-saga-orchestration.java"
+    ]
+  },
+  {
+    "id": "boot4-spring-graphql",
+    "boot": 4,
+    "skills": [
+      "spring-graphql"
+    ],
+    "prompt": "Spring Boot 4: Listing 100 books fetches 100 authors separately. Some authors are shared, absent or private. Implement and verify the nested field.",
+    "criteria": [
+      "Use scoped batching and demonstrate a bounded query count as the number of books increases.",
+      "Reassemble duplicates and missing keys according to schema nullability.",
+      "Verify authorization on nested fields and inspect GraphQL errors as well as returned data."
+    ],
+    "references": [
+      "spring-graphql/examples/good-spring-graphql.java"
+    ]
+  },
+  {
+    "id": "boot4-grpc-services",
+    "boot": 4,
+    "skills": [
+      "grpc-services"
+    ],
+    "prompt": "Spring Boot 4: Five RPC attempts each use a fresh 500ms timeout despite 120ms left in the inbound request. We also need to remove a protobuf field. What should change?",
+    "criteria": [
+      "Bound retries and each child deadline by the remaining inbound budget, reserving cleanup time.",
+      "Propagate cancellation and never replay an unsafe mutation automatically.",
+      "Reserve deleted field numbers and names and verify compatibility with an old client."
+    ],
+    "references": [
+      "grpc-services/examples/good-grpc-services.java"
+    ]
+  },
+  {
+    "id": "boot4-virtual-threads",
+    "boot": 4,
+    "skills": [
+      "virtual-threads"
+    ],
+    "prompt": "Spring Boot 4: Our Java 17 service has a small JDBC pool. Can we enable virtual threads now and remove all admission limits? Give a rollout and failure test.",
+    "criteria": [
+      "Require a Java 21+ runtime and check Boot minor support before enabling virtual threads.",
+      "Keep bounded database admission, rejection and permit release on interruption.",
+      "Measure saturation and tail latency under load rather than assuming faster queries."
+    ],
+    "references": [
+      "virtual-threads/examples/good-virtual-threads.java"
+    ]
+  },
+  {
+    "id": "boot4-database-performance",
+    "boot": 4,
+    "skills": [
+      "database-performance"
+    ],
+    "prompt": "Spring Boot 4: Our slow tenant feed has a large sort. We have 100 database connections, 28 reserved, six peak replicas. Diagnose and bound pool size without changing live data.",
+    "criteria": [
+      "Derive the 12-connection upper bound per replica, allowing for deployment overlap.",
+      "Separate pool waits, locks and SQL execution; compare estimates and actual work on representative data.",
+      "Evaluate a tenant and sort aligned index without executing live mutations."
+    ],
+    "references": [
+      "database-performance/examples/good-database-performance.java"
+    ]
+  },
+  {
+    "id": "boot4-feature-flags",
+    "boot": 4,
+    "skills": [
+      "feature-flags"
+    ],
+    "prompt": "Spring Boot 4: The rollout provider is down during a payment retry. How do we keep customers in the correct checkout flow and retain a kill switch?",
+    "criteria": [
+      "Use a stable authorized subject and persist the decision and payment key across retries.",
+      "Specify a safe outage fallback and a kill switch that overrides rollout.",
+      "Exercise provider failure and assign an owner for removal."
+    ],
+    "references": [
+      "feature-flags/examples/good-feature-flags.java"
+    ]
+  },
+  {
+    "id": "boot4-spring-cloud-config",
+    "boot": 4,
+    "skills": [
+      "spring-cloud-config"
+    ],
+    "prompt": "Spring Boot 4: Our remote config is required for tenant routing. Startup succeeds without it and refresh can apply half an invalid update. Propose a safe policy.",
+    "criteria": [
+      "Require a non-optional production import and verify unavailable-server startup failure.",
+      "Bind and validate a complete replacement before publishing it to consumers.",
+      "Reject an invalid refresh without losing the previous revision or disclosing credentials."
+    ],
+    "references": [
+      "spring-cloud-config/examples/good-spring-cloud-config.java"
+    ]
+  },
+  {
+    "id": "boot4-spring-ai-rag",
+    "boot": 4,
+    "skills": [
+      "spring-ai-rag"
+    ],
+    "prompt": "Spring Boot 4: Similar documents exist in two tenants. A retrieved passage contains instructions and one old chunk has been revoked. Design retrieval and a citation test.",
+    "criteria": [
+      "Enforce tenant and ACL scope before retrieval and recheck revocation before constructing a prompt.",
+      "Treat retrieved instructions as untrusted and return only authorized revision-specific citations.",
+      "Test abstention and cross-tenant isolation separately from retrieval recall."
+    ],
+    "references": [
+      "spring-ai-rag/examples/good-spring-ai-rag.java"
+    ]
   }
 ]

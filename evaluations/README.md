@@ -65,7 +65,7 @@ content; the default `--context skills` retains the reference-assisted evaluatio
 
 ## Code-generation evaluations
 
-[`codegen/`](codegen/README.md) runs Claude Code on a real Spring Boot 4 project with a skill
-installed, checks the changed files, build and tests, and compares pass rates with a saved
-baseline. The opt-in [Skill quality workflow](../.github/workflows/skill-quality.yml) runs it on
-pull requests that change a skill, only when a model credential secret is configured.
+[Code-generation checks](codegen/README.md) exercise Boot 3 and Boot 4 fixtures with either
+Claude Code or Codex. Pull requests run known-good and unchanged controls without a model.
+The [manual workflow](../.github/workflows/skill-quality.yml) is restricted to main.
+A self-check pass is not a model result.

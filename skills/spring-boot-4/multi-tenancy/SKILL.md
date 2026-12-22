@@ -91,7 +91,7 @@ cache keys, missing-context rejection, exception cleanup and sequential jobs on 
 
 ## Verification scope
 
-The repository fixture targets Boot 4.1.0 with Java 17/21 and checks
+The repository fixture targets Boot 4.2.0 with Java 17/21 and checks
 PostgreSQL 16 shared-schema access and blocking thread context; not Hibernate schema routing or Reactor. Check the
 [coverage matrix](https://github.com/rrezartprebreza/spring-boot-skills/blob/main/verification/MATRIX.md)
 before treating another minor version or an illustrative snippet as verified.

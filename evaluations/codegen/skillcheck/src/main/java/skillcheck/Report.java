@@ -15,14 +15,14 @@ final class Report {
     }
 
     /** One run of one task. Saved one per line in runs.jsonl. */
-    record RunResult(String caseId, String skill, String skillVersion, String agent, int run,
-                     boolean passed, boolean build, boolean skillUsed, Map<String, Boolean> rules,
+    record RunResult(String caseId, String skill, String skillVersion, String agent, String model, int boot, int run,
+                     boolean passed, boolean build, boolean skillUsed, boolean skillUseKnown, Map<String, Boolean> rules,
                      Map<String, Boolean> checks, Double reviewScore,
                      double costUsd, long durationMs, boolean timedOut, String timestamp) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record SkillSummary(String skill, String skillVersion, String agent, int runs, int passed,
+    record SkillSummary(String skill, String skillVersion, String agent, String model, int boot, int runs, int passed,
                         double passRate, double costUsd, Map<String, Double> passRateByCase,
                         Double reviewScore) {
     }
@@ -47,7 +47,8 @@ final class Report {
             var reviews = list.stream().map(RunResult::reviewScore).filter(java.util.Objects::nonNull).toList();
             Double review = reviews.isEmpty() ? null
                     : round(reviews.stream().mapToDouble(Double::doubleValue).average().orElse(0));
-            out.add(new SkillSummary(skill, list.get(0).skillVersion(), list.get(0).agent(), list.size(),
+            out.add(new SkillSummary(skill, list.get(0).skillVersion(), list.get(0).agent(),
+                    list.get(0).model(), list.get(0).boot(), list.size(),
                     passed, rate(passed, list.size()), round(cost), rates, review));
         });
         return out;
@@ -58,32 +59,47 @@ final class Report {
      * Later: replace with Fisher's exact test once there are enough runs.
      */
     static List<Comparison> compare(List<SkillSummary> baseline, List<SkillSummary> current, double threshold) {
-        Map<String, SkillSummary> base = new TreeMap<>();
-        baseline.forEach(s -> base.put(s.skill(), s));
-
+        Map<String, SkillSummary> base = new LinkedHashMap<>();
+        baseline.forEach(s -> base.put(label(s), s));
         List<Comparison> out = new ArrayList<>();
         for (SkillSummary cur : current) {
-            SkillSummary b = base.get(cur.skill());
-            if (b == null) {
-                out.add(new Comparison(cur.skill(), null, cur.passRate(), null, Verdict.NEW));
+            String key = label(cur);
+            SkillSummary b = base.get(key);
+            if (b == null || cur.model() == null || cur.model().equals("unspecified")) {
+                out.add(new Comparison(key, null, cur.passRate(), null, Verdict.NEW));
                 continue;
             }
-            double change = round(cur.passRate() - b.passRate());
-            Verdict v = change <= -threshold ? Verdict.WORSE : change >= threshold ? Verdict.BETTER : Verdict.SAME;
-            out.add(new Comparison(cur.skill(), b.passRate(), cur.passRate(), change, v));
+            out.add(compareRate(key, b.passRate(), cur.passRate(), threshold));
+            if (b.passRateByCase() != null && !b.passRateByCase().isEmpty()) {
+                if (!cur.passRateByCase().keySet().containsAll(b.passRateByCase().keySet()))
+                    throw new IllegalArgumentException("Missing baseline cases for " + key);
+                cur.passRateByCase().forEach((id, rate) -> out.add(compareRate(
+                        key + "/" + id, b.passRateByCase().get(id), rate, threshold)));
+            }
         }
         return out;
+    }
+
+    private static String label(SkillSummary s) {
+        return s.skill() + " (Boot " + s.boot() + ", " + s.agent() + ", " + s.model() + ")";
+    }
+
+    private static Comparison compareRate(String name, Double base, double current, double threshold) {
+        if (base == null) return new Comparison(name, null, current, null, Verdict.NEW);
+        double change = round(current - base);
+        Verdict verdict = change <= -threshold ? Verdict.WORSE : change >= threshold ? Verdict.BETTER : Verdict.SAME;
+        return new Comparison(name, base, current, change, verdict);
     }
 
     static String summaryTable(List<SkillSummary> summaries) {
         StringBuilder sb = new StringBuilder("| Skill | Version | Agent | Runs | Pass rate | AI review | Cost (USD) |\n")
                 .append("| --- | --- | --- | ---: | ---: | ---: | ---: |\n");
         for (SkillSummary s : summaries) {
-            sb.append("| ").append(s.skill()).append(" | ").append(s.skillVersion()).append(" | ")
+            sb.append("| ").append(label(s)).append(" | ").append(s.skillVersion()).append(" | ")
                     .append(s.agent()).append(" | ").append(s.runs()).append(" | ")
                     .append(fmt(s.passRate())).append("% | ")
                     .append(s.reviewScore() == null ? "-" : fmt(s.reviewScore()) + "%").append(" | ")
-                    .append(s.costUsd()).append(" |\n");
+                    .append(s.agent().equals("claude") ? s.costUsd() : "n/a").append(" |\n");
             s.passRateByCase().forEach((id, r) ->
                     sb.append("|  - ").append(id).append(" | | | | ").append(fmt(r)).append("% | | |\n"));
         }

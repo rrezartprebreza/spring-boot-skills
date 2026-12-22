@@ -51,7 +51,10 @@ public record TestCase(
      *  required-regex      at least one added or changed file under glob contains regex
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Rule(String id, String type, String glob, String regex) {
+    public record Rule(String id, String type, String glob, String regex, Integer boot) {
+        Rule(String id, String type, String glob, String regex) {
+            this(id, type, glob, regex, null);
+        }
     }
 
     /**

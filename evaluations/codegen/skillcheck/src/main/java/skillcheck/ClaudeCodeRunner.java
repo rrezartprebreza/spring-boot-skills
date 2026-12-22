@@ -22,9 +22,11 @@ final class ClaudeCodeRunner implements AgentRunner {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final String executable;
+    private final String model;
 
     /** executable: the claude command, or a full path to it (--claude-bin or SKILLCHECK_CLAUDE). */
-    ClaudeCodeRunner(String executable) {
+    ClaudeCodeRunner(String executable, String model) {
+        this.model = model;
         this.executable = executable;
     }
 
@@ -36,14 +38,14 @@ final class ClaudeCodeRunner implements AgentRunner {
     @Override
     public AgentRun run(Path ws, String prompt, String skill, int timeoutMinutes,
                         double maxBudgetUsd, Path logFile) throws Exception {
-        List<String> cmd = List.of(
+        List<String> cmd = new java.util.ArrayList<>(List.of(
                 executable, "-p", prompt,
                 "--output-format", "stream-json", "--verbose",
                 "--setting-sources", "project,local",
                 "--permission-mode", "acceptEdits",
-                "--permission-prompts", "none",
-                "--allowedTools", "Bash(mvn *),Bash(./mvnw *),Bash(git diff *)",
-                "--max-budget-usd", String.valueOf(maxBudgetUsd));
+                "--disallowedTools", "Bash",
+                "--max-budget-usd", String.valueOf(maxBudgetUsd)));
+        if (model != null) cmd.addAll(List.of("--model", model));
 
         Files.createDirectories(logFile.getParent());
         Process process;
@@ -78,7 +80,7 @@ final class ClaudeCodeRunner implements AgentRunner {
         double cost = 0;
         long durationMs = wallMs;
         String agentError = null;
-        String skillPath = ".claude/skills/" + skill;
+        String skillPath = ".claude/skills/" + skill + "/SKILL.md";
 
         for (String line : Files.readAllLines(logFile)) {
             if (line.isBlank() || !line.startsWith("{")) {
@@ -97,7 +99,7 @@ final class ClaudeCodeRunner implements AgentRunner {
                     // Only the copy under test counts: the project skill by its exact name, or its files.
                     // A plugin copy such as "spring-boot-4-skills:flyway-migrations" does not.
                     if (("Skill".equals(tool) && skill.equals(input.path("skill").asText()))
-                            || input.toString().contains(skillPath)) {
+                            || ("Read".equals(tool) && Path.of(input.path("file_path").asText()).endsWith(skillPath))) {
                         skillUsed = true;
                     }
                 }

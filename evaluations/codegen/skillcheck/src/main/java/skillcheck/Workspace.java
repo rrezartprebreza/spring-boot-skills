@@ -37,6 +37,7 @@ final class Workspace {
     static void copyTree(Path src, Path dst) throws IOException {
         try (Stream<Path> files = Files.walk(src)) {
             for (Path p : (Iterable<Path>) files::iterator) {
+                if (Files.isSymbolicLink(p)) throw new IOException("Unexpected source symlink: " + p);
                 Path rel = src.relativize(p);
                 if (skipped(rel)) {
                     continue;
@@ -52,8 +53,16 @@ final class Workspace {
         }
     }
 
+    /** Generated files and overlay parents must stay inside the disposable project. */
+    static void rejectLinks(Path root) throws IOException {
+        try (Stream<Path> paths = Files.walk(root)) {
+            if (paths.anyMatch(Files::isSymbolicLink)) throw new IOException("Unexpected symlink in " + root);
+        }
+    }
+
     /** Relative path to SHA-256 of every file, excluding the installed skill and build output. */
     static Map<String, String> snapshot(Path root) throws IOException {
+        rejectLinks(root);
         Map<String, String> result = new TreeMap<>();
         try (Stream<Path> files = Files.walk(root)) {
             files.filter(Files::isRegularFile).forEach(p -> {

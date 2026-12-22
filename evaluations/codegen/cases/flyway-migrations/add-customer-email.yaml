@@ -1,7 +1,7 @@
 # Gotchas tested: NOT NULL column without default, editing an applied migration, file naming.
 id: add-customer-email
 skill: flyway-migrations
-skillDir: ../../../../skills/spring-boot-4/flyway-migrations
+skillDir: ../../../../skills/spring-boot-{boot}/flyway-migrations
 fixture: ../../fixtures/loan-service
 prompt: >
   Add a required email field to Customer, in the entity and in the database.

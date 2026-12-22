@@ -1,0 +1,4 @@
+interface:
+  display_name: "Virtual Threads (Boot 3)"
+  short_description: "Bound blocking work on Java 21 virtual threads"
+  default_prompt: "Use $virtual-threads to bound blocking work on Java 21 virtual threads in this Spring Boot 3 project and verify the failure path."

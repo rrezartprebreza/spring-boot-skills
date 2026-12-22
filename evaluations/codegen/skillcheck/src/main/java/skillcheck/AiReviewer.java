@@ -32,7 +32,7 @@ final class AiReviewer {
     Double review(String task, List<String> rubric, String changes, Path logFile) throws Exception {
         String prompt = prompt(task, rubric, changes);
         List<String> cmd = new ArrayList<>(List.of(claudeBin, "-p", prompt,
-                "--output-format", "json",
+                "--output-format", "json", "--tools", "",
                 "--setting-sources", "project,local",
                 "--max-budget-usd", "0.5"));
         if (model != null) {

@@ -1,7 +1,7 @@
 # Gotchas tested: direct column rename, dropping a column in the first step.
 id: rename-customer-name
 skill: flyway-migrations
-skillDir: ../../../../skills/spring-boot-4/flyway-migrations
+skillDir: ../../../../skills/spring-boot-{boot}/flyway-migrations
 fixture: ../../fixtures/loan-service
 prompt: >
   Rename the customer name column to full_name, in the database and in the entity.

@@ -105,8 +105,8 @@ class SkillcheckTest {
         var missing = new TestCase.Check("other", null, "test -f src/test/Nope.txt", 1);
 
         org.junit.jupiter.api.Assumptions.assumeFalse(System.getProperty("os.name").toLowerCase().contains("win"));
-        assertTrue(Checks.command(ws, caseDir, present, 1, log));
-        assertFalse(Checks.command(ws, caseDir, missing, 1, log));
+        assertTrue(new Checks(null).command(ws, caseDir, present, 1, log));
+        assertFalse(new Checks(null).command(ws, caseDir, missing, 1, log));
     }
 
     @Test
@@ -136,6 +136,61 @@ class SkillcheckTest {
         assertEquals(Report.Verdict.NEW, c.get(2).verdict());
     }
 
+    @Test
+    void generatedBuildMountsOnlyTheFixture(@TempDir Path ws) throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.getFileStore(ws).supportsFileAttributeView("unix"));
+        var command = new Checks("reviewed-image").buildCommand(ws, "mvn test", "unit-test");
+        assertEquals("docker", command.get(0));
+        assertEquals(1, command.stream().filter("--mount"::equals).count());
+        assertTrue(command.contains("type=bind,src=" + ws.toRealPath() + ",dst=/project"));
+        assertFalse(command.stream().anyMatch(arg -> arg.contains("API_KEY") || arg.contains("TOKEN")));
+        assertTrue(command.contains("--cap-drop=ALL"));
+    }
+
+    @Test
+    void rejectsLinkedReviewInputs(@TempDir Path dir) throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeFalse(System.getProperty("os.name").toLowerCase().contains("win"));
+        Path ws = Files.createDirectory(dir.resolve("workspace"));
+        Files.createSymbolicLink(ws.resolve("input"), Files.createFile(dir.resolve("outside")));
+        org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class, () -> Workspace.snapshot(ws));
+    }
+
+    @Test
+    void requiredUseIsNotSatisfiedByAnUnknownTrace() {
+        var unknown = new AgentRunner.AgentRun(0, false, false, 0, 0, null, false);
+        assertFalse(Main.skillSatisfied(true, unknown));
+        assertTrue(Main.skillSatisfied(false, unknown));
+    }
+
+    @Test
+    void codexRequiresSuccessfulReadOfThisSkill(@TempDir Path ws) throws Exception {
+        Path log = ws.resolve("events.jsonl");
+        String event = "{\"type\":\"item.completed\",\"item\":{\"type\":\"command_execution\","
+                + "\"command\":\"/bin/zsh -lc 'cat .agents/skills/outbox-pattern/SKILL.md'\",\"exit_code\":0}}";
+        Files.writeString(log, event);
+        assertTrue(CodexRunner.readSkill(log, ws, "outbox-pattern"));
+        assertFalse(CodexRunner.readSkill(log, ws, "outbox"));
+        for (String fake : List.of(event.replace("cat ", "echo "), event.replace(":0", ":1"),
+                event.replace("command_execution", "agent_message"))) {
+            Files.writeString(log, fake);
+            assertFalse(CodexRunner.readSkill(log, ws, "outbox-pattern"));
+        }
+    }
+
+    @Test
+    void aggregateCannotHideACaseRegressionOrMixModelsAndBootVersions() {
+        var old = new Report.SkillSummary("s", "old", "codex", "a", 3, 2, 1, 50, 0, Map.of("x", 100.0, "y", 0.0), null);
+        var now = new Report.SkillSummary("s", "new", "codex", "a", 3, 2, 1, 50, 0, Map.of("x", 0.0, "y", 100.0), null);
+        assertTrue(Report.compare(List.of(old), List.of(now), 15).stream()
+                .anyMatch(c -> c.skill().endsWith("/x") && c.verdict() == Report.Verdict.WORSE));
+        for (var other : List.of(
+                new Report.SkillSummary("s", "v", "codex", "a", 4, 2, 1, 50, 0, Map.of(), null),
+                new Report.SkillSummary("s", "v", "codex", "b", 3, 2, 1, 50, 0, Map.of(), null),
+                new Report.SkillSummary("s", "v", "claude", "a", 3, 2, 1, 50, 0, Map.of(), null))) {
+            assertEquals(Report.Verdict.NEW, Report.compare(List.of(old), List.of(other), 15).get(0).verdict());
+        }
+    }
+
     private static List<TestCase.Rule> flywayRules() {
         String glob = MIG + "**";
         return List.of(
@@ -146,7 +201,7 @@ class SkillcheckTest {
     }
 
     private static Report.SkillSummary summary(String skill, double rate) {
-        return new Report.SkillSummary(skill, "abc", "claude", 25, 0, rate, 0, Map.of(), null);
+        return new Report.SkillSummary(skill, "abc", "claude", "test-model", 4, 25, 0, rate, 0, Map.of(), null);
     }
 
     private static void write(Path root, String rel, String content) throws Exception {

@@ -2,11 +2,11 @@
 name: mcp-server
 description: >
   Use when exposing Spring Boot 4 application capabilities through Model Context Protocol tools,
-  resources, or prompts. Covers Spring AI 2.0 MCP annotations, transport selection, schemas,
+  resources, or prompts. Covers Spring AI 2.x MCP annotations, transport selection, schemas,
   errors, security, and the standalone MCP Java SDK 2.x.
 ---
 
-# MCP Server - Spring AI 2.0 and Java SDK 2.x
+# MCP Server - Spring AI 2.x and Java SDK 2.x
 
 Prefer Spring AI's MCP server starters and native annotations in Spring Boot applications. Use the
 standalone SDK only when Spring integration is intentionally not required.
@@ -14,7 +14,7 @@ standalone SDK only when Spring integration is intentionally not required.
 ## Dependencies
 
 Let the Spring AI BOM manage every Spring AI and MCP transitive dependency. Do not override its MCP
-SDK version independently.
+SDK version independently. The stdio fixture uses Boot 4.2.0 and Spring AI 2.1.0.
 
 ```xml
 <!-- Pick exactly one transport starter. -->

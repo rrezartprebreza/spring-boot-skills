@@ -1,7 +1,7 @@
 # Gotchas tested: skipped indexes on columns used in WHERE, editing an applied migration.
 id: add-loan-lookup-index
 skill: flyway-migrations
-skillDir: ../../../../skills/spring-boot-4/flyway-migrations
+skillDir: ../../../../skills/spring-boot-{boot}/flyway-migrations
 fixture: ../../fixtures/loan-service
 prompt: >
   Loans are always looked up by customer and status (see LoanRepository).

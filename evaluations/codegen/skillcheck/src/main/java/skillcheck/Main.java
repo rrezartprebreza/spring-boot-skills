@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * skillcheck run     --cases cases/ [--runs 5] [--agent claude|command] [--out results/] [--budget 2.0]
+ * skillcheck run     --cases cases/ [--runs 5] [--agent claude|codex|command] [--out results/] [--budget 2.0]
  *                    [--claude-bin path] [--skills a,b] [--review] [--review-model m]
  *                    [--agent-cmd 'cmd using $SKILLCHECK_PROMPT'] [--agent-name codex]
  * skillcheck compare --baseline baselines/claude.json --current results/<run>/summary.json [--threshold 15]
@@ -54,12 +54,26 @@ public final class Main {
         Path casesDir = Path.of(require(o, "cases"));
         int runs = Integer.parseInt(o.getOrDefault("runs", "5"));
         double budget = Double.parseDouble(o.getOrDefault("budget", "2.0"));
+        int boot = Integer.parseInt(o.getOrDefault("boot", "4"));
+        if (boot != 3 && boot != 4) throw new IllegalArgumentException("--boot must be 3 or 4");
+        if (runs < 1) throw new IllegalArgumentException("--runs must be positive");
+        String model = o.getOrDefault("model", "unspecified");
         AgentRunner agent = agent(o.getOrDefault("agent", "claude"), o);
+        String image = agent instanceof SelfCheck ? null : System.getenv("SKILLCHECK_BUILD_IMAGE");
+        if (!(agent instanceof SelfCheck)) {
+            if (image == null || !image.matches("[a-zA-Z0-9][a-zA-Z0-9./_:-]*@sha256:[a-f0-9]{64}"))
+                throw new IllegalArgumentException("Set SKILLCHECK_BUILD_IMAGE to a reviewed Maven JDK image pinned by digest");
+            ProcessBuilder docker = new ProcessBuilder("docker", "image", "inspect", image)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD);
+            docker.environment().keySet().retainAll(java.util.Set.of("HOME", "PATH"));
+            if (docker.start().waitFor() != 0) throw new IllegalStateException("Start Docker and pull the pinned image first");
+        }
+        Checks verifier = new Checks(image);
         AiReviewer reviewer = o.containsKey("review")
                 ? new AiReviewer(claudeBin(o), o.get("review-model"))
                 : null;
         String stamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC).format(Instant.now());
-        Path out = Path.of(o.getOrDefault("out", "results")).resolve(stamp + "-" + agent.name());
+        Path out = Path.of(o.getOrDefault("out", "results")).resolve(stamp + "-boot" + boot + "-" + agent.name());
         Files.createDirectories(out);
 
         List<Path> caseFiles;
@@ -92,13 +106,14 @@ public final class Main {
             }
             Path base = file.getParent();
             Path fixture = base.resolve(tc.fixture()).normalize();
-            Path skillDir = base.resolve(tc.skillDir()).normalize();
+            Path skillDir = base.resolve(tc.skillDir().replace("{boot}", Integer.toString(boot))).normalize();
             String version = Workspace.version(skillDir);
 
             for (int i = 1; i <= runs; i++) {
                 System.out.printf("%s / %s  run %d/%d ... ", tc.skill(), tc.id(), i, runs);
                 Path ws = Workspace.prepare(fixture, skillDir, tc.skill());
                 try {
+                    if (boot == 3) Workspace.copyTree(fixture.resolveSibling("boot3"), ws);
                     Map<String, String> before = Workspace.snapshot(ws);
                     Path logs = out.resolve("logs").resolve(tc.skill()).resolve(tc.id() + "-" + i);
                     Files.createDirectories(logs);
@@ -112,7 +127,7 @@ public final class Main {
                             }
                             Workspace.copyTree(base.resolve(tc.reference()).normalize(), ws);
                         }
-                        ar = new AgentRunner.AgentRun(0, false, true, 0, 0, null, false);
+                        ar = new AgentRunner.AgentRun(0, false, false, 0, 0, null, false);
                     } else {
                         ar = agent.run(ws, tc.prompt(), tc.skill(), tc.timeout(), budget, logs.resolve("agent.jsonl"));
                     }
@@ -126,9 +141,11 @@ public final class Main {
                     Map<String, String> after = Workspace.snapshot(ws);
 
                     // 1. The agent's own result must build and pass its tests.
-                    boolean build = !ar.timedOut() && Checks.build(ws, tc.build(), tc.timeout(), logs.resolve("build.log"));
+                    boolean build = !ar.timedOut() && verifier.build(ws, tc.build(), tc.timeout(), logs.resolve("build.log"));
                     // 2. Rules on the files the agent added or changed.
-                    Map<String, Boolean> rules = Checks.rules(tc.rulesOrEmpty(), before, after, ws);
+                    Map<String, Boolean> rules = Checks.rules(tc.rulesOrEmpty().stream()
+                            .filter(rule -> rule.boot() == null || rule.boot() == boot).toList(), before, after, ws);
+                    Workspace.rejectLinks(ws);
                     // 3. Optional AI review, before overlays change the project. Never decides pass/fail.
                     Double review = null;
                     if (reviewer != null && tc.review() != null && tc.review().rubric() != null && !ar.timedOut()) {
@@ -138,14 +155,17 @@ public final class Main {
                     // 4. Commands: hidden tests, static analysis, mutation tests, any tool.
                     Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
                     for (TestCase.Check check : tc.checksOrEmpty()) {
-                        checks.put(check.id(), !ar.timedOut() && Checks.command(ws, base, check, tc.timeout(),
+                        checks.put(check.id(), !ar.timedOut() && verifier.command(ws, base, check, tc.timeout(),
                                 logs.resolve("check-" + check.id() + ".log")));
                     }
-                    boolean skillOk = !tc.skillUseRequired() || !ar.skillUseKnown() || ar.skillUsed();
-                    boolean passed = build && !rules.containsValue(false) && !checks.containsValue(false) && skillOk;
+                    boolean skillOk = agent instanceof SelfCheck || skillSatisfied(tc.skillUseRequired(), ar);
+                    boolean passed = ar.exitCode() == 0 && build && skillOk
+                            && !rules.containsValue(false) && !checks.containsValue(false);
+                    if (agent instanceof SelfCheck && !build)
+                        throw new IllegalStateException("Fixture build failed; not a valid negative control: " + logs);
 
-                    var r = new Report.RunResult(tc.id(), tc.skill(), version, agent.name(), i, passed, build,
-                            ar.skillUsed(), rules, checks, review, ar.costUsd(), ar.durationMs(), ar.timedOut(),
+                    var r = new Report.RunResult(tc.id(), tc.skill(), version, agent.name(), model, boot, i, passed, build,
+                            ar.skillUsed(), ar.skillUseKnown(), rules, checks, review, ar.costUsd(), ar.durationMs(), ar.timedOut(),
                             Instant.now().toString());
                     results.add(r);
                     Files.writeString(runsFile, JSONL.writeValueAsString(r) + "\n",
@@ -186,6 +206,10 @@ public final class Main {
         return 0;
     }
 
+    static boolean skillSatisfied(boolean required, AgentRunner.AgentRun run) {
+        return !required || (run.skillUseKnown() && run.skillUsed());
+    }
+
     private static int compare(Map<String, String> o) throws Exception {
         TypeReference<List<Report.SkillSummary>> type = new TypeReference<>() {
         };
@@ -205,13 +229,14 @@ public final class Main {
 
     private static AgentRunner agent(String name, Map<String, String> o) {
         return switch (name) {
-            case "claude" -> new ClaudeCodeRunner(claudeBin(o));
+            case "claude" -> new ClaudeCodeRunner(claudeBin(o), o.get("model"));
+            case "codex" -> new CodexRunner(o.getOrDefault("codex-bin", "codex"), o.get("model"));
             // Any other agent (Codex, Gemini, Copilot CLI, ...): a shell command that reads $SKILLCHECK_PROMPT.
             case "command" -> new CommandAgentRunner(o.getOrDefault("agent-name", "command"), require(o, "agent-cmd"));
             // Self-checks for the test cases, no AI: a known-good solution must pass, no change must fail.
             case "reference" -> new SelfCheck("reference", true);
             case "none" -> new SelfCheck("none", false);
-            default -> throw new IllegalArgumentException("Unknown agent: " + name + " (use claude, command, reference or none)");
+            default -> throw new IllegalArgumentException("Unknown agent: " + name + " (use claude, codex, command, reference or none)");
         };
     }
 
@@ -231,7 +256,8 @@ public final class Main {
         List<String> why = new ArrayList<>();
         if (r.timedOut()) why.add("timeout");
         if (!r.build()) why.add("build");
-        if (!r.skillUsed()) why.add("skill under test not used");
+        if (!r.skillUsed() && !List.of("none", "reference").contains(r.agent()))
+            why.add(r.skillUseKnown() ? "skill under test not used" : "skill use unverified");
         r.rules().forEach((id, ok) -> {
             if (!ok) why.add(id);
         });
@@ -263,8 +289,8 @@ public final class Main {
 
     private static void usage() {
         System.err.println("""
-                skillcheck run     --cases <dir> [--runs 5] [--agent claude|command|reference|none] [--out results] [--budget 2.0]
-                                   [--claude-bin <path>] [--skills a,b] [--review] [--review-model <model>]
+                skillcheck run     --cases <dir> [--runs 5] [--agent claude|codex|command|reference|none] [--out results] [--budget 2.0]
+                                   [--boot 3|4] [--model <id>] [--codex-bin <path>] [--claude-bin <path>] [--skills a,b] [--review] [--review-model <model>]
                                    [--agent-cmd '<command using $SKILLCHECK_PROMPT>'] [--agent-name <name>] [--expect pass|fail]
                 skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
     }

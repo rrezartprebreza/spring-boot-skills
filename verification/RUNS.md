@@ -66,3 +66,12 @@ Local verification of the repair:
 The updated full matrix is checked independently by the validation workflow on
 [PR #45](https://github.com/rrezartprebreza/spring-boot-skills/pull/45/checks).
 The earlier 2026-12-10 results above remain evidence for the earlier baseline only.
+
+## Local catalog and evaluator checks
+
+On the skills-evidence worktree based on `4e5d85b`, the Boot 4.2.0 MCP stdio test
+passed on Java 17 and 21 using the shipped tool and a synthetic order service.
+The Java 17 code-generation controls accepted the four reference implementations
+and rejected all four unchanged fixtures on each of Boot 3.5.16 and Boot 4.2.0.
+These checks use H2, not production databases. Standalone example assertions check
+narrow Java decisions, not framework integration. No paid models were invoked.
