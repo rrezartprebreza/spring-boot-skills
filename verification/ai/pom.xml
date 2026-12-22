@@ -7,8 +7,8 @@
     <version>1.0.0-SNAPSHOT</version>
     <properties>
         <boot.major>4</boot.major>
-        <boot.version>4.2.0</boot.version>
-        <spring-ai.version>2.1.0</spring-ai.version>
+        <boot.version>4.2.1</boot.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
@@ -56,7 +56,7 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.6.1</version>
+                <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.7.0</version>
             </plugin>
         </plugins>
     </build>
