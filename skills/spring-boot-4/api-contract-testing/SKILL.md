@@ -19,7 +19,7 @@ but different problems; an OpenAPI document alone does not prove consumer compat
 ## Version alignment
 
 Use the Boot 4-compatible Spring Cloud train and Contract 5.x. The fixture pairs
-Boot 4.2.0 with Contract 5.0.3 and Java 17/21. Use the technology-specific MVC test
+Boot 4.2.1 with Contract 5.0.3 and Java 17/21. Use the technology-specific MVC test
 starter when loading Boot MVC slices; do not copy Boot 3 test package imports.
 Use the project's BOM and align the verifier dependency and Maven plugin version.
 The standalone verification fixture pins a tested pair, not every supported release.

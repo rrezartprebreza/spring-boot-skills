@@ -52,7 +52,7 @@ randomly scoped keys; never point the fixture at production or shared services.
 To verify Java 21 compilation, select JDK 21 and pass -Dmaven.compiler.release=21.
 
 CI runs all four Boot/Java combinations with independent PostgreSQL and Redis service containers.
-The fixture baselines are Boot 3.5.16 and Boot 4.2.0; they do not claim coverage of every minor
+The fixture baselines are Boot 3.5.16 and Boot 4.2.1; they do not claim coverage of every minor
 release. Dependency versions are aligned through the respective Boot BOM.
 
 The separate Boot 4 MCP fixture launches a local stdio server with a synthetic order service.
@@ -68,7 +68,7 @@ Illustrative snippets outside the selected source includes are not compiled. Age
 
 ## Workflow contract verification
 
-`verification/workflows` uses the same Boot 3.5.16 / 4.2.0 profiles and Java 17/21
+`verification/workflows` uses the same Boot 3.5.16 / 4.2.1 profiles and Java 17/21
 matrix. It directly compiles the selected tree's reactive service and message consumer.
 Run against the disposable PostgreSQL instance described above:
 
@@ -126,7 +126,7 @@ mvn -f verification/ai/pom.xml -Pboot4 clean test
 ```
 
 These tests compile the shipped `AiAuditAdvisor` and `AiMetrics` directly, using Spring AI
-1.0.0 with Boot 3.5.16 and Spring AI 2.1.0 with Boot 4.2.0. A real Spring async proxy and
+1.0.0 with Boot 3.5.16 and Spring AI 2.1.1 with Boot 4.2.1. A real Spring async proxy and
 bounded executor exercise saturation and shutdown; tests also cover accepted audit writes,
 sanitized error types and persistence failure containment. The application-owned repository
 and audit record are test contracts, not verified JPA mappings. No provider credentials or

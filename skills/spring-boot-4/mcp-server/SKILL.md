@@ -14,7 +14,7 @@ standalone SDK only when Spring integration is intentionally not required.
 ## Dependencies
 
 Let the Spring AI BOM manage every Spring AI and MCP transitive dependency. Do not override its MCP
-SDK version independently. The stdio fixture uses Boot 4.2.0 and Spring AI 2.1.0.
+SDK version independently. The stdio fixture uses Boot 4.2.1 and Spring AI 2.1.1.
 
 ```xml
 <!-- Pick exactly one transport starter. -->
