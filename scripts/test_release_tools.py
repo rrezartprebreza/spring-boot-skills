@@ -41,6 +41,39 @@ class ReleaseToolsTest(unittest.TestCase):
             boot3 = next(p for p in pom.findall("m:profiles/m:profile", ns) if p.findtext("m:id", namespaces=ns) == "boot3")
             self.assertEqual(boot3.findtext("m:properties/m:boot.version", namespaces=ns), record["baselines"]["3"]["boot"])
 
+    def test_documented_fixtures_match_inventory(self):
+        """Keep example versions independent, but enforce claims about our own fixtures."""
+        root = package_release.ROOT
+        baselines = catalog_maintenance.check(root)["baselines"]
+        for boot, baseline in baselines.items():
+            version = baseline["boot"]
+            for skill in (root / f"skills/spring-boot-{boot}").glob("*/SKILL.md"):
+                for claim in re.findall(r"fixture (?:targets|pairs)\s+Boot ([\d.]+) with", skill.read_text()):
+                    self.assertEqual(version, claim, str(skill))
+            fixture = "boot3" if boot == "3" else "loan-service"
+            pom = ET.parse(root / f"evaluations/codegen/fixtures/{fixture}/pom.xml")
+            self.assertEqual(pom.findtext("{*}parent/{*}version"), version)
+        self.assertIn(f"CI runs Boot {baselines['3']['boot']} and Boot {baselines['4']['boot']}",
+                      (root / "README.md").read_text())
+        ai = ET.parse(root / "verification/ai/pom.xml").findtext("{*}properties/{*}spring-ai.version")
+        mcp = ET.parse(root / "verification/spring-boot-4-mcp/pom.xml")
+        self.assertEqual(ai, mcp.findtext("{*}properties/{*}spring-ai.version"))
+        self.assertEqual(baselines["4"]["boot"], mcp.findtext("{*}parent/{*}version"))
+        self.assertIn(f"<version>{ai}</version>", (root / "skills/spring-boot-4/spring-ai-integration/SKILL.md").read_text())
+
+    def test_model_runs_are_separate_from_pr_checks(self):
+        """Never expose live evaluation credentials or transcript artifacts on pull requests."""
+        root = package_release.ROOT
+        workflow = yaml.load((root / ".github/workflows/skill-quality.yml").read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(list(workflow["on"]), ["workflow_dispatch"])
+        job = workflow["jobs"]["skill-quality"]
+        self.assertEqual(job["if"], "github.ref == 'refs/heads/main'")
+        self.assertEqual(job["environment"], "skill-evaluations")
+        self.assertNotIn("secrets.", str(job.get("env")))
+        self.assertEqual([step["name"] for step in job["steps"] if "secrets." in str(step)],
+                         ["Evaluate reviewed cases"])
+        self.assertEqual(job["steps"][-1]["with"]["path"], "evaluations/codegen/results/*/summary.json")
+
     def test_workflows_pin_actions_and_release_requires_manual_main_run(self):
         root = package_release.ROOT
         for path in (root / ".github/workflows").glob("*.yml"):

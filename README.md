@@ -9,14 +9,14 @@
 
 <br/>
 
-[![skills](https://img.shields.io/badge/skills-46_%C3%97_2-6DB33F?style=for-the-badge&labelColor=0f172a)](skills/)
+[![skills](https://img.shields.io/badge/skills-56_%C3%97_2-6DB33F?style=for-the-badge&labelColor=0f172a)](skills/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.x_%7C_4.x-6DB33F?style=for-the-badge&labelColor=0f172a&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&labelColor=0f172a&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![License](https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge&labelColor=0f172a)](LICENSE)
 
 [![Claude Code](https://img.shields.io/badge/Claude_Code-compatible-d97757?style=flat-square&labelColor=1e293b)](https://code.claude.com)
 [![Codex](https://img.shields.io/badge/Codex-compatible-10a37f?style=flat-square&labelColor=1e293b)](https://chatgpt.com/codex)
-[![Spring AI](https://img.shields.io/badge/Spring_AI-1.x_%7C_2.0-6DB33F?style=flat-square&labelColor=1e293b)](https://spring.io/projects/spring-ai)
+[![Spring AI](https://img.shields.io/badge/Spring_AI-1.x_%7C_2.x-6DB33F?style=flat-square&labelColor=1e293b)](https://spring.io/projects/spring-ai)
 [![MCP Java SDK](https://img.shields.io/badge/MCP_Java_SDK-2.0-e879f9?style=flat-square&labelColor=1e293b)](https://github.com/modelcontextprotocol/java-sdk)
 [![GitHub Stars](https://img.shields.io/github/stars/rrezartprebreza/spring-boot-skills?style=flat-square&label=stars&labelColor=1e293b&color=fbbf24)](https://github.com/rrezartprebreza/spring-boot-skills/stargazers)
 [![XERJ Corpus Hub contributor](https://hub.xerj.org/contributors/rrezartprebreza/badge.svg)](https://hub.xerj.org/contributors/rrezartprebreza)
@@ -108,6 +108,8 @@ help detect drift without silently replacing the known baseline.
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**feature-flags**](skills/spring-boot-4/feature-flags/) | Roll out changes with stable targeting and fallback. | `configuration` `rollout` |
+| [**spring-cloud-config**](skills/spring-boot-4/spring-cloud-config/) | Validate remote configuration and startup policy. | `configuration` `spring-cloud` |
 | [**configuration-properties**](skills/spring-boot-4/configuration-properties/) | Typed binding, startup validation, duration units and secret handling. | `configuration` `validation` |
 
 ### Project Workflows
@@ -127,6 +129,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 |-------|-------------|------|
 | [**layered-architecture**](skills/spring-boot-4/layered-architecture/) | Enforces Controller → Service → Repository separation. Prevents business logic leaking into controllers or repositories. | `architecture` |
 | [**hexagonal-architecture**](skills/spring-boot-4/hexagonal-architecture/) | Ports and adapters pattern for Spring Boot. Keeps domain clean of framework dependencies. | `architecture` `ddd` |
+| [**saga-orchestration**](skills/spring-boot-4/saga-orchestration/) | Coordinate durable steps and compensating actions. | `architecture` `messaging` |
 | [**domain-driven-design**](skills/spring-boot-4/domain-driven-design/) | Aggregates, value objects, domain events with commit-safe publication. Includes JPA mapping conventions. | `ddd` `jpa` |
 | [**multi-module-maven**](skills/spring-boot-4/multi-module-maven/) | Parent POM conventions, shared BOM, inter-module dependency rules. Prevents circular deps. | `maven` `architecture` |
 | [**spring-modulith**](skills/spring-boot-4/spring-modulith/) | Module boundaries, verification and durable event publication. | `architecture` `modulith` |
@@ -136,7 +139,9 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**spring-graphql**](skills/spring-boot-4/spring-graphql/) | Batch field resolution and test GraphQL contracts. | `api` `graphql` |
 | [**rest-api-conventions**](skills/spring-boot-4/rest-api-conventions/) | Your project's response envelope, error codes, pagination contract, versioning strategy. Fill in the template. | `rest` `api` |
+| [**grpc-services**](skills/spring-boot-4/grpc-services/) | Enforce RPC deadlines and compatible protobuf changes. | `api` `grpc` |
 | [**openapi-first**](skills/spring-boot-4/openapi-first/) | Generate controllers and DTOs from OpenAPI spec. Uses `openapi-generator-maven-plugin`. | `openapi` `codegen` |
 | [**problem-details-rfc9457**](skills/spring-boot-4/problem-details-rfc9457/) | RFC 9457 compliant error responses with Spring's `ProblemDetail`. Replaces ad-hoc error envelopes. | `error-handling` `rest` |
 | [**idempotency-patterns**](skills/spring-boot-4/idempotency-patterns/) | Concurrent retries, scoped request keys, replay and transaction boundaries. | `api` `transactions` |
@@ -153,6 +158,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**database-performance**](skills/spring-boot-4/database-performance/) | Diagnose query plans and JDBC pool saturation. | `data` `performance` |
 | [**spring-data-jpa**](skills/spring-boot-4/spring-data-jpa/) | Boot 4 JPA with Hibernate 7: entity modeling, Jakarta imports, relationships, projections, N+1 prevention, keyset pagination, and batch writes. | `jpa` `hibernate` |
 | [**flyway-migrations**](skills/spring-boot-4/flyway-migrations/) | Migration naming convention, safe multi-step schema changes, team workflow for concurrent migrations. | `flyway` `migrations` |
 | [**spring-data-redis**](skills/spring-boot-4/spring-data-redis/) | Cache-aside pattern, key naming, TTL strategy, stampede protection, serialization config. | `redis` `caching` |
@@ -162,6 +168,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**outbox-pattern**](skills/spring-boot-4/outbox-pattern/) | Publish committed events with safe relay retries. | `messaging` `transactions` |
 | [**event-driven-messaging**](skills/spring-boot-4/event-driven-messaging/) | Kafka/RabbitMQ/Pulsar/JMS contracts, idempotent consumers, outbox delivery, retries, and dead letters. | `messaging` `kafka` `rabbitmq` |
 
 ### ⚙️ Batch & Jobs
@@ -169,6 +176,7 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 | Skill | Description | Tags |
 |-------|-------------|------|
 | [**scheduled-tasks**](skills/spring-boot-4/scheduled-tasks/) | Cron/time zones, disabled triggers, bounded sweeps, replica coordination and recovery boundaries. | `scheduling` `jobs` |
+| [**virtual-threads**](skills/spring-boot-4/virtual-threads/) | Bound blocking work on Java 21 virtual threads. | `java` `concurrency` |
 | [**async-execution**](skills/spring-boot-4/async-execution/) | Named bounded executors, rejection, failed futures, context isolation and transaction boundaries. | `async` `concurrency` |
 | [**spring-batch**](skills/spring-boot-4/spring-batch/) | Spring Batch 6 chunk jobs, JDBC versus resourceless repositories, `JobOperator`, restartability, reader sort/thread-safety, and transaction boundaries. | `batch` `etl` |
 
@@ -204,15 +212,17 @@ Scaffolding is guidance, not a bundled generator; verification does not deploy o
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**spring-ai-rag**](skills/spring-boot-4/spring-ai-rag/) | Retrieve authorized evidence and verify citations. | `ai` `retrieval` |
 | [**spring-ai-integration**](skills/spring-boot-4/spring-ai-integration/) | Spring AI ChatClient, chat memory, RAG pipeline, structured output. Real GA artifact names — no dead pre-GA coordinates. | `spring-ai` `llm` |
 | [**spring-ai-security**](skills/spring-boot-4/spring-ai-security/) | Prompt-injection threat modeling, server-authorized tools, tenant-scoped retrieval, and execution budgets. | `spring-ai` `security` |
-| [**mcp-server**](skills/spring-boot-4/mcp-server/) | Build MCP servers with the Java SDK 2.x and Spring AI 2.0 native annotations. Tool registration, Streamable HTTP, and stdio safety. | `mcp` `ai-agents` |
+| [**mcp-server**](skills/spring-boot-4/mcp-server/) | Build MCP servers with the Java SDK 2.x and Spring AI 2.x native annotations. Tool registration, Streamable HTTP, and stdio safety. | `mcp` `ai-agents` |
 | [**ai-observability**](skills/spring-boot-4/ai-observability/) | Token usage tracking, latency monitoring, prompt/response logging for Spring AI apps. | `observability` `spring-ai` |
 
 ### 📊 Operations
 
 | Skill | Description | Tags |
 |-------|-------------|------|
+| [**distributed-tracing**](skills/spring-boot-4/distributed-tracing/) | Trace requests across HTTP and messaging boundaries. | `observability` `tracing` |
 | [**production-observability**](skills/spring-boot-4/production-observability/) | Actuator, Micrometer, OpenTelemetry/OTLP, health probes, structured logging, and actionable alerts. | `actuator` `micrometer` `opentelemetry` |
 
 ### 🧪 Testing
@@ -505,7 +515,7 @@ The **Gotchas** section at the bottom of each skill is the secret weapon: a runn
 The [`mcp-server`](skills/spring-boot-4/mcp-server/) skill is the most powerful one here.
 
 It teaches your agent to build production-ready MCP servers on **MCP Java SDK 2.x** and the
-**Spring AI 2.0 starters** - the same protocol used by Claude, Codex, Cursor, VS Code, and other
+**Spring AI 2.x starters** - the same protocol used by Claude, Codex, Cursor, VS Code, and other
 major AI coding tools.
 
 The MCP skill distinguishes native MCP annotations such as `@McpTool` from Spring AI model
@@ -519,8 +529,12 @@ public class OrderMcpTools {
 
     private final OrderService orderService;
 
+    public OrderMcpTools(OrderService orderService) {
+        this.orderService = orderService;
+    }
+
     @McpTool(name = "get_order",
-             description = "Get a single order by ID including all line items and status history")
+             description = "Get a single order by ID including line items, status and creation time")
     public OrderResponse getOrder(
             @McpToolParam(description = "UUID of the order", required = true) String orderId) {
         return OrderResponse.from(orderService.findById(UUID.fromString(orderId)));
@@ -536,7 +550,7 @@ Without the skill, the agent guesses: dead pre-GA artifact names, removed SDK co
 ## 🗺️ Roadmap
 
 - [x] Skills for Spring Batch
-- [x] Spring Boot 4 versions of all 46 skills (`skills/spring-boot-4/`)
+- [x] Spring Boot 4 versions of all 56 skills (`skills/spring-boot-4/`)
 - [x] Skills for Spring Cloud Gateway
 - [x] Skills for Spring WebFlux / reactive patterns
 - [x] Skills for multi-tenancy
@@ -567,7 +581,7 @@ bash scripts/validate-skills.sh
 ```
 
 The validator parses YAML safely, rejects duplicate keys, and checks both version trees, metadata,
-README links and marketplace packaging. There are **46 topics with Boot 3 and Boot 4 variants**.
+README links and marketplace packaging. There are **56 topics with Boot 3 and Boot 4 variants**.
 
 ### Executable verification
 
@@ -580,7 +594,7 @@ provider-backed prompt-injection resistance, durable audit delivery, or producti
 pagination, configuration, async, scheduling and Redis limiter templates. Its tests cover
 token/account rejection, HTTP contracts, startup validation, bounded executor rejection,
 cron registration, atomic Redis admission, and JPA/Flyway against PostgreSQL.
-CI runs Boot 3.5 and Boot 4.1 with Java 17 and 21. The MCP compilation fixture remains separate.
+CI runs Boot 3.5.16 and Boot 4.2.0 with Java 17 and 21. A separate Boot 4 stdio test discovers and calls the MCP tool.
 This is targeted coverage, not a claim that every example in the catalog has executable tests.
 
 The AI audit fixture compiles both version trees and tests executor rejection and persistence
@@ -605,6 +619,10 @@ tests bounded upload/access guards, and runs the shipped secured MVC slice examp
 [Agent evaluations](evaluations/README.md) provide repeatable prompts and review criteria for
 Claude Code and Codex. Transcript collection and human review are separate from CI validation;
 a successful model invocation is not a benchmark pass.
+
+[Code-generation checks](evaluations/codegen/README.md) exercise Flyway and HTTP pagination
+on both Boot lines. CI checks known-good and unchanged projects without model calls.
+Live evaluations are opt-in and require a separate Docker build environment.
 
 ```
 1. Fork the repo

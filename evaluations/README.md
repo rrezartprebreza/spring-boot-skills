@@ -62,3 +62,10 @@ See [the initial smoke review](SMOKE-REVIEW.md) for the limited run completed du
 For a practical task and a baseline-versus-skills collection procedure, see the
 [walkthrough](WALKTHROUGH.md). Use `--context baseline` to omit the catalog and reference
 content; the default `--context skills` retains the reference-assisted evaluation.
+
+## Code-generation evaluations
+
+[Code-generation checks](codegen/README.md) exercise Boot 3 and Boot 4 fixtures with either
+Claude Code or Codex. Pull requests run known-good and unchanged controls without a model.
+The [manual workflow](../.github/workflows/skill-quality.yml) is restricted to main.
+A self-check pass is not a model result.

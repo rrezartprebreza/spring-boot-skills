@@ -264,7 +264,7 @@ login_withInvalidCredentials_shouldReturn401()
 
 ## Verification scope
 
-The repository fixture targets Boot 4.1.0 with Java 17/21 and checks
+The repository fixture targets Boot 4.2.0 with Java 17/21 and checks
 selected templates and an equivalent HTTP workflow; application-specific inline fixtures still need adaptation. Check the
 [coverage matrix](https://github.com/rrezartprebreza/spring-boot-skills/blob/main/verification/MATRIX.md)
 before treating another minor version or an illustrative snippet as verified.

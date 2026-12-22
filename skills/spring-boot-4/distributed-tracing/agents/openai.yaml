@@ -1,0 +1,4 @@
+interface:
+  display_name: "Distributed Tracing (Boot 4)"
+  short_description: "Trace requests across HTTP and messaging boundaries"
+  default_prompt: "Use $distributed-tracing to trace requests across HTTP and messaging boundaries in this Spring Boot 4 project and verify the failure path."

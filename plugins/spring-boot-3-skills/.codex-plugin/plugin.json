@@ -14,7 +14,7 @@
   "interface": {
     "displayName": "Spring Boot 3 Skills",
     "shortDescription": "Spring Boot 3 guidance for Java coding agents.",
-    "longDescription": "46 Spring Boot 3 skills for Codex, including architecture, API, persistence, messaging, security, observability, testing, verification, JVM diagnostics, scaffolding, Spring AI and MCP.",
+    "longDescription": "56 Spring Boot 3 skills for Codex, including architecture, API, persistence, messaging, security, observability, testing, verification, JVM diagnostics, scaffolding, Spring AI and MCP.",
     "developerName": "Rrezart Prebreza",
     "category": "Development",
     "capabilities": ["Read", "Write"],

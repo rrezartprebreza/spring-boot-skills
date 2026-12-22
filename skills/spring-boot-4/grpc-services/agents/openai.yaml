@@ -1,0 +1,4 @@
+interface:
+  display_name: "gRPC Services (Boot 4)"
+  short_description: "Enforce RPC deadlines and compatible protobuf changes"
+  default_prompt: "Use $grpc-services to enforce RPC deadlines and compatible protobuf changes in this Spring Boot 4 project and verify the failure path."

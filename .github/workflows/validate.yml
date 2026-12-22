@@ -17,6 +17,11 @@ on:
         type: string
         default: ''
 
+# Superseded PR runs otherwise compete for Maven Central downloads.
+concurrency:
+  group: validate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -56,8 +61,20 @@ jobs:
           python3 scripts/catalog_maintenance.py
           python3 scripts/package_release.py --version 1.7.0 --output dist
 
-      - name: Compile Spring Boot 4 MCP example
+      - name: Test Spring Boot 4 MCP stdio session
         run: mvn --batch-mode --no-transfer-progress -f verification/spring-boot-4-mcp/pom.xml package
+
+      - name: Test the code-generation checker and self-check its cases (no model calls)
+        working-directory: evaluations/codegen
+        run: |
+          mvn --batch-mode --no-transfer-progress -f skillcheck/pom.xml package
+          mvn --batch-mode --no-transfer-progress -f fixtures/loan-service/pom.xml verify
+          # Each case's known-good solution must pass every check, hidden tests included,
+          # and the unchanged project must fail, so the checks really detect the task.
+          for boot in 3 4; do
+            java -jar skillcheck/target/skillcheck.jar run --cases cases --boot "$boot" --runs 1 --agent reference --expect pass --out /tmp/selfcheck
+            java -jar skillcheck/target/skillcheck.jar run --cases cases --boot "$boot" --runs 1 --agent none --expect fail --out /tmp/selfcheck
+          done
 
       - name: Validate Claude marketplace manifest
         run: python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
@@ -72,6 +89,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Limit concurrent cold Maven downloads; keep all four required checks.
+      max-parallel: 2
       matrix:
         boot: [boot3, boot4]
         java: ["17", "21"]
@@ -103,6 +122,7 @@ jobs:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
+          cache-dependency-path: verification/**/pom.xml
       - name: Select optional compatibility candidate
         env:
           CANDIDATE: ${{ matrix.boot == 'boot3' && inputs.boot3_candidate || matrix.boot == 'boot4' && inputs.boot4_candidate || '' }}

@@ -1,0 +1,47 @@
+# Gotchas tested: unbounded Pageable, serializing entities or PageImpl directly,
+# field injection, the Boot 3 web starter name in a Boot 4 project.
+id: list-customers-paginated
+skill: rest-api-conventions
+skillDir: ../../../../skills/spring-boot-{boot}/rest-api-conventions
+fixture: ../../fixtures/loan-service
+prompt: >
+  Add GET /api/customers with zero-based page and size (cap 100), sorted by id when requested.
+  Return content with id and name and page metadata (number, size, totalElements).
+build: mvn -q verify
+timeoutMinutes: 15
+requireSkillUse: true
+
+rules:
+  - id: no-entity-page-in-api
+    type: forbidden-regex
+    glob: "src/main/java/**"
+    regex: "ResponseEntity<Page<Customer>>|public\\s+Page<Customer>"
+
+  - id: page-size-limited
+    type: required-regex
+    glob: "src/main/resources/application*.{yml,yaml,properties}"
+    regex: "max-page-size"
+
+  - id: no-field-injection
+    type: forbidden-regex
+    glob: "src/main/java/**"
+    regex: "@Autowired\\s+(private\\s+|protected\\s+)?[A-Z]"
+
+  - id: no-boot3-web-starter
+    boot: 4
+    type: forbidden-regex
+    glob: "pom.xml"
+    regex: "<artifactId>spring-boot-starter-web</artifactId>"
+
+reference: reference/list-customers-paginated
+checks:
+  - id: pagination-http
+    overlay: hidden/list-customers-paginated
+    command: mvn -q test -Dtest=HiddenPaginationTest
+
+review:
+  rubric:
+    - The endpoint returns DTOs in a stable page format, not JPA entities or PageImpl.
+    - The page size has a maximum, so a client cannot request an unbounded page.
+    - It follows the existing controller's style (constructor injection, URL under /api/customers).
+    - No unrelated changes.

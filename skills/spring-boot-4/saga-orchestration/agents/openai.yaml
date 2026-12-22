@@ -1,0 +1,4 @@
+interface:
+  display_name: "Saga Orchestration (Boot 4)"
+  short_description: "Coordinate durable steps and compensating actions"
+  default_prompt: "Use $saga-orchestration to coordinate durable steps and compensating actions in this Spring Boot 4 project and verify the failure path."

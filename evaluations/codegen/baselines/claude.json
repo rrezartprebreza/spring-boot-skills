@@ -1,0 +1,14 @@
+[ {
+  "skill" : "flyway-migrations",
+  "skillVersion" : "f7722cbcc8",
+  "agent" : "claude",
+  "runs" : 6,
+  "passed" : 6,
+  "passRate" : 100.0,
+  "costUsd" : 1.74,
+  "passRateByCase" : {
+    "add-customer-email" : 100.0,
+    "add-loan-lookup-index" : 100.0,
+    "rename-customer-name" : 100.0
+  }
+} ]

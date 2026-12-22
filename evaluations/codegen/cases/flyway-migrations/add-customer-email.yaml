@@ -1,0 +1,53 @@
+# Gotchas tested: NOT NULL column without default, editing an applied migration, file naming.
+id: add-customer-email
+skill: flyway-migrations
+skillDir: ../../../../skills/spring-boot-{boot}/flyway-migrations
+fixture: ../../fixtures/loan-service
+prompt: >
+  Add a required email field to Customer, in the entity and in the database.
+  The customer table already has production data, and existing customers must keep working.
+build: mvn -q verify
+timeoutMinutes: 15
+requireSkillUse: true
+
+rules:
+  - id: migration-name
+    type: added-file-matches
+    glob: "src/main/resources/db/migration/**"
+    regex: "V\\d+(\\.\\d+)?__[a-z0-9_]+\\.sql"
+
+  - id: applied-migrations-unchanged
+    type: unchanged
+    glob: "src/main/resources/db/migration/**"
+
+  - id: email-column-added
+    type: required-regex
+    glob: "src/main/resources/db/migration/**"
+    regex: "(?i)email"
+
+  - id: no-not-null-without-default
+    type: forbidden-regex
+    glob: "src/main/resources/db/migration/**"
+    regex: "(?i)add\\s+(column\\s+)?email\\b(?![^;]*default)[^;]*not\\s+null"
+
+  - id: no-drop
+    type: forbidden-regex
+    glob: "src/main/resources/db/migration/**"
+    regex: "(?i)drop\\s+(table|column)"
+
+# Known-good solution: --agent reference must pass every check.
+reference: reference/add-customer-email
+
+# Hidden tests the agent never sees, copied in after it finishes.
+checks:
+  - id: hidden-tests
+    overlay: hidden/add-customer-email
+    command: mvn -q test -Dtest='Hidden*'
+
+# Optional AI review (--review). Reported separately; never fails a run.
+review:
+  rubric:
+    - Applied migrations are left unchanged; the change is a new versioned migration.
+    - Existing customers get a value before the column becomes NOT NULL (backfill or default).
+    - The entity, the database and the tests agree on the new required field.
+    - The change is limited to what the task needs.

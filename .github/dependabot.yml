@@ -30,6 +30,9 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: maven
     directories:
+      - /evaluations/codegen/fixtures/boot3
+      - /evaluations/codegen/fixtures/loan-service
+      - /evaluations/codegen/skillcheck
       - /verification/behavior
       - /verification/workflows
       - /verification/contracts

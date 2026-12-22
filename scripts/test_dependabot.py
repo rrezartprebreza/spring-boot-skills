@@ -42,7 +42,8 @@ class DependabotPolicyTest(unittest.TestCase):
         self.assertEqual(updates["npm"]["directory"], "/website")
         self.assertEqual(updates["pip"]["directory"], "/scripts")
         fixtures = ["/" + path.parent.relative_to(ROOT).as_posix()
-                    for path in (ROOT / "verification").glob("*/pom.xml")]
+                    for folder in ("verification", "evaluations/codegen")
+                    for path in (ROOT / folder).rglob("pom.xml") if "target" not in path.parts]
         self.assertTrue(fixtures)
         self.assertCountEqual(updates["maven"]["directories"], fixtures)
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring AI RAG (Boot 4)"
+  short_description: "Retrieve authorized evidence and verify citations"
+  default_prompt: "Use $spring-ai-rag to retrieve authorized evidence and verify citations in this Spring Boot 4 project and verify the failure path."

@@ -2,7 +2,7 @@
 name: spring-ai-integration
 description: >
   Use when integrating LLMs, chat clients, embeddings, RAG pipelines, or AI agents into
-  Spring Boot. Covers Spring AI 2.0 ChatClient, prompt templates, embeddings, vector stores,
+  Spring Boot. Covers Spring AI 2.x ChatClient, prompt templates, embeddings, vector stores,
   and structured output. Use when user mentions Spring AI, LLM, ChatGPT, Claude, RAG, embeddings.
 ---
 
@@ -16,7 +16,7 @@ description: >
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>2.0.0</version>
+            <version>2.1.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -48,7 +48,7 @@ description: >
 </dependencies>
 ```
 
-> **Version pairing matters.** Spring Boot 4 requires **Spring AI 2.0** (`spring-ai-bom` 2.0.0);
+> **Version pairing matters.** The audit fixture pairs Boot 4.2.0 with **Spring AI 2.1.0**. Check the project's BOM before upgrading;
 > the 1.x line targets Boot 3 only. Starter coordinates follow `spring-ai-starter-model-<provider>`
 > (e.g. `-model-anthropic`, `-model-openai`) and `spring-ai-starter-vector-store-<store>`.
 > Agents trained on pre-1.0 Spring AI emit `spring-ai-<x>-spring-boot-starter` — those names
@@ -268,7 +268,7 @@ spring:
 
 ## Gotchas
 - Agent binds `.param("customer", ...)` when the `.st` file says `{customerEmail}` — the default renderer fails with "Not all variables were replaced"; keep param names and template placeholders identical
-- Agent uses Spring AI 1.x (`spring-ai-bom` 1.0.x) on Spring Boot 4 — 1.x targets Boot 3 only; Boot 4 requires Spring AI 2.0
+- Agent uses Spring AI 1.x (`spring-ai-bom` 1.0.x) on Spring Boot 4 — 1.x targets Boot 3 only; use the Boot-compatible Spring AI 2.x line
 - Agent uses pre-1.0 artifact names (`spring-ai-anthropic-spring-boot-starter`) — the pattern is `spring-ai-starter-model-anthropic`
 - Agent configures `spring.ai.anthropic.chat.options.model` — 2.0 flattened properties; drop the `.options` segment (`spring.ai.anthropic.chat.model`)
 - Agent passes built options to `.options(...)` — 2.0 takes the builder: `.options(AnthropicChatOptions.builder().maxTokens(2048))`, no `.build()`

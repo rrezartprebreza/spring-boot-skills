@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database Performance (Boot 4)"
+  short_description: "Diagnose query plans and JDBC pool saturation"
+  default_prompt: "Use $database-performance to diagnose query plans and JDBC pool saturation in this Spring Boot 4 project and verify the failure path."

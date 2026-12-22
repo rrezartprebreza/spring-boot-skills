@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring Cloud Config (Boot 4)"
+  short_description: "Validate remote configuration and startup policy"
+  default_prompt: "Use $spring-cloud-config to validate remote configuration and startup policy in this Spring Boot 4 project and verify the failure path."
