@@ -5,8 +5,8 @@ Both trees have structure, frontmatter, link and packaging validation. "Selected
 named templates or examples are compiled; "No" means there is no dedicated executable coverage.
 CI results determine whether these checks pass for a particular commit.
 
-Java fixtures target Boot 3.5.16 / Boot 4.2.0 and JDK 17 / 21. AI audit fixtures additionally pin
-Spring AI 1.0.0 / 2.1.0 respectively. Database CI uses PostgreSQL 16.
+Java fixtures target Boot 3.5.16 / Boot 4.2.1 and JDK 17 / 21. AI audit fixtures additionally pin
+Spring AI 1.0.0 / 2.1.1 respectively. Database CI uses PostgreSQL 16.
 
 | Skill | Shipped Java compiled | Runtime verification |
 | --- | --- | --- |
