@@ -27,6 +27,7 @@ final class Workspace {
     static Path prepare(Path fixture, Path skillDir, String skillName) throws IOException {
         Path ws = Files.createTempDirectory("skillcheck-");
         copyTree(fixture, ws);
+        if (skillDir == null) return ws; // the "without skill" side of --with-without
         // Claude Code loads project skills from .claude/skills/<name>/SKILL.md;
         // Codex and other agents that follow the open skills layout use .agents/skills/<name>/.
         copyTree(skillDir, ws.resolve(".claude").resolve("skills").resolve(skillName));

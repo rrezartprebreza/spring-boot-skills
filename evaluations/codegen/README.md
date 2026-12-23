@@ -76,6 +76,20 @@ If the tool cannot find `claude`, pass its full path:
 Each run writes `results/<time>-boot<major>-<agent>/` with `runs.jsonl`, `summary.json`, `summary.md` and,
 per run, the agent's `agent.jsonl` and `build.log`. The results folder is not committed.
 
+## With and without the skill
+
+Add `--with-without` to run every case twice, with the skill installed and with no skill, and write
+`uplift.md` next to the summary. It doubles the number of agent runs, so it also doubles the cost.
+
+```sh
+java -jar skillcheck/target/skillcheck.jar run --cases cases --skills flyway-migrations --boot 4 --agent claude --model "$CLAUDE_MODEL" --with-without
+```
+
+Both sides are judged on build, rules and checks only. Skill use is shown, not required.
+A run without the skill is left out if the agent is seen using it anyway. That detection only covers
+the exact skill name (Claude) or the project copy (Codex), so remove user-level and plugin copies first.
+`summary.json` and baselines still describe the runs with the skill.
+
 ## Baseline and comparison
 
 Save a reviewed run as the baseline, then compare after a skill or model change:

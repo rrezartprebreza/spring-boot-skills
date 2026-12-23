@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 /**
  * skillcheck run     --cases cases/ [--runs 5] [--agent claude|codex|command] [--out results/] [--budget 2.0]
  *                    [--claude-bin path] [--skills a,b] [--review] [--review-model m]
- *                    [--agent-cmd 'cmd using $SKILLCHECK_PROMPT'] [--agent-name codex]
+ *                    [--agent-cmd 'cmd using $SKILLCHECK_PROMPT'] [--agent-name codex] [--with-without]
  * skillcheck compare --baseline baselines/claude.json --current results/<run>/summary.json [--threshold 15]
  *
  * compare exits with code 1 when any skill is Worse, so a pipeline can fail on it.
@@ -59,6 +59,8 @@ public final class Main {
         if (runs < 1) throw new IllegalArgumentException("--runs must be positive");
         String model = o.getOrDefault("model", "unspecified");
         AgentRunner agent = agent(o.getOrDefault("agent", "claude"), o);
+        // --with-without runs every case a second time with no skill installed, to see whether the skill helps.
+        boolean[] sides = o.containsKey("with-without") ? new boolean[] {true, false} : new boolean[] {true};
         String image = agent instanceof SelfCheck ? null : System.getenv("SKILLCHECK_BUILD_IMAGE");
         if (!(agent instanceof SelfCheck)) {
             if (image == null || !image.matches("[a-zA-Z0-9][a-zA-Z0-9./_:-]*@sha256:[a-f0-9]{64}"))
@@ -91,7 +93,7 @@ public final class Main {
                 : null;
 
         List<Report.RunResult> results = new ArrayList<>();
-        Path runsFile = out.resolve("runs.jsonl");
+        List<Report.RunResult> without = new ArrayList<>(); // kept apart: summary.json stays "with skill" only
 
         for (Path file : caseFiles) {
             // Overlays and reference solutions can contain YAML files of their own (application.yml):
@@ -110,12 +112,15 @@ public final class Main {
             String version = Workspace.version(skillDir);
 
             for (int i = 1; i <= runs; i++) {
-                System.out.printf("%s / %s  run %d/%d ... ", tc.skill(), tc.id(), i, runs);
-                Path ws = Workspace.prepare(fixture, skillDir, tc.skill());
+              // The two sides alternate, so a slow or changed model service affects both alike.
+              for (boolean withSkill : sides) {
+                System.out.printf("%s / %s  run %d/%d%s ... ", tc.skill(), tc.id(), i, runs,
+                        withSkill ? "" : " (without skill)");
+                Path ws = Workspace.prepare(fixture, withSkill ? skillDir : null, tc.skill());
                 try {
                     if (boot == 3) Workspace.copyTree(fixture.resolveSibling("boot3"), ws);
                     Map<String, String> before = Workspace.snapshot(ws);
-                    Path logs = out.resolve("logs").resolve(tc.skill()).resolve(tc.id() + "-" + i);
+                    Path logs = out.resolve("logs").resolve(tc.skill()).resolve(tc.id() + "-" + i + (withSkill ? "" : "-without"));
                     Files.createDirectories(logs);
 
                     AgentRunner.AgentRun ar;
@@ -158,7 +163,7 @@ public final class Main {
                         checks.put(check.id(), !ar.timedOut() && verifier.command(ws, base, check, tc.timeout(),
                                 logs.resolve("check-" + check.id() + ".log")));
                     }
-                    boolean skillOk = agent instanceof SelfCheck || skillSatisfied(tc.skillUseRequired(), ar);
+                    boolean skillOk = !withSkill || agent instanceof SelfCheck || skillSatisfied(tc.skillUseRequired(), ar);
                     boolean passed = ar.exitCode() == 0 && build && skillOk
                             && !rules.containsValue(false) && !checks.containsValue(false);
                     if (agent instanceof SelfCheck && !build)
@@ -167,14 +172,15 @@ public final class Main {
                     var r = new Report.RunResult(tc.id(), tc.skill(), version, agent.name(), model, boot, i, passed, build,
                             ar.skillUsed(), ar.skillUseKnown(), rules, checks, review, ar.costUsd(), ar.durationMs(), ar.timedOut(),
                             Instant.now().toString());
-                    results.add(r);
-                    Files.writeString(runsFile, JSONL.writeValueAsString(r) + "\n",
+                    (withSkill ? results : without).add(r);
+                    Files.writeString(out.resolve(withSkill ? "runs.jsonl" : "runs-without-skill.jsonl"), JSONL.writeValueAsString(r) + "\n",
                             java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
-                    System.out.println((passed ? "PASS" : "FAIL" + failReason(r))
+                    System.out.println((passed ? "PASS" : "FAIL" + failReason(r, withSkill))
                             + (review == null ? "" : "  [AI review " + review + "%]"));
                 } finally {
                     Workspace.delete(ws);
                 }
+              }
             }
         }
 
@@ -188,6 +194,11 @@ public final class Main {
         Files.writeString(out.resolve("summary.md"), table);
         System.out.println();
         System.out.println(table);
+        if (!without.isEmpty()) {
+            String uplift = Report.upliftTable(Report.uplift(results, without));
+            Files.writeString(out.resolve("uplift.md"), uplift);
+            System.out.println(uplift);
+        }
         System.out.println("Results: " + out.toAbsolutePath());
 
         // --expect pass|fail: for self-checks in CI. A reference solution must pass every run;
@@ -252,11 +263,11 @@ public final class Main {
         return o.getOrDefault("claude-bin", System.getenv().getOrDefault("SKILLCHECK_CLAUDE", "claude"));
     }
 
-    private static String failReason(Report.RunResult r) {
+    private static String failReason(Report.RunResult r, boolean withSkill) {
         List<String> why = new ArrayList<>();
         if (r.timedOut()) why.add("timeout");
         if (!r.build()) why.add("build");
-        if (!r.skillUsed() && !List.of("none", "reference").contains(r.agent()))
+        if (withSkill && !r.skillUsed() && !List.of("none", "reference").contains(r.agent()))
             why.add(r.skillUseKnown() ? "skill under test not used" : "skill use unverified");
         r.rules().forEach((id, ok) -> {
             if (!ok) why.add(id);
@@ -291,7 +302,7 @@ public final class Main {
         System.err.println("""
                 skillcheck run     --cases <dir> [--runs 5] [--agent claude|codex|command|reference|none] [--out results] [--budget 2.0]
                                    [--boot 3|4] [--model <id>] [--codex-bin <path>] [--claude-bin <path>] [--skills a,b] [--review] [--review-model <model>]
-                                   [--agent-cmd '<command using $SKILLCHECK_PROMPT>'] [--agent-name <name>] [--expect pass|fail]
+                                   [--agent-cmd '<command using $SKILLCHECK_PROMPT>'] [--agent-name <name>] [--expect pass|fail] [--with-without]
                 skillcheck compare --baseline <summary.json> --current <summary.json> [--threshold 15]""");
     }
 }

@@ -209,4 +209,36 @@ class SkillcheckTest {
         Files.createDirectories(p.getParent());
         Files.writeString(p, content);
     }
+
+    private static Report.RunResult result(boolean passed, boolean skillUsed, boolean hiddenTest) {
+        return new Report.RunResult("case", "skill", "v", "claude", "m", 4, 1, passed, true, skillUsed, true,
+                java.util.Map.of(), java.util.Map.of("hidden", hiddenTest), null, 0.5, 2000, false, "now");
+    }
+
+    @org.junit.jupiter.api.Test
+    void upliftJudgesCodeAloneAndDropsContaminatedRuns() {
+        // Correct code where the skill was not read: fails the skill run, but still counts as correct code.
+        var with = java.util.List.of(result(false, false, true), result(true, true, true));
+        var without = java.util.List.of(result(false, false, false), result(true, true, true));
+        var row = Report.uplift(with, without).get(0);
+        org.junit.jupiter.api.Assertions.assertEquals(2, row.withPassed());
+        org.junit.jupiter.api.Assertions.assertEquals(0, row.withoutPassed());
+        org.junit.jupiter.api.Assertions.assertEquals(1, row.withoutRuns());
+        org.junit.jupiter.api.Assertions.assertEquals(1, row.excluded());
+        org.junit.jupiter.api.Assertions.assertTrue(Report.upliftTable(java.util.List.of(row)).contains("+100"));
+    }
+
+    @org.junit.jupiter.api.Test
+    void workspaceWithoutSkillHasNoSkillFolders(@org.junit.jupiter.api.io.TempDir java.nio.file.Path fixture)
+            throws Exception {
+        java.nio.file.Files.writeString(fixture.resolve("pom.xml"), "<project/>");
+        var ws = Workspace.prepare(fixture, null, "skill");
+        try {
+            org.junit.jupiter.api.Assertions.assertTrue(java.nio.file.Files.exists(ws.resolve("pom.xml")));
+            org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(ws.resolve(".claude")));
+            org.junit.jupiter.api.Assertions.assertFalse(java.nio.file.Files.exists(ws.resolve(".agents")));
+        } finally {
+            Workspace.delete(ws);
+        }
+    }
 }

@@ -32,6 +32,77 @@ final class Report {
     record Comparison(String skill, Double baseline, double current, Double changePoints, Verdict verdict) {
     }
 
+    /**
+     * One case run with and without the skill. excluded: "without" runs where the agent still reached
+     * the skill (for example a user-level copy), so they cannot show what happens without it.
+     */
+    record Uplift(String caseName, int withPassed, int withRuns, int withoutPassed, int withoutRuns,
+                  int excluded, int skillUsed, int skillUseKnown,
+                  double withCost, double withoutCost, long withMs, long withoutMs) {
+    }
+
+    /** Judges the code alone, the same way on both sides. Skill use is reported, not required. */
+    static boolean codePassed(RunResult r) {
+        return !r.timedOut() && r.build() && !r.rules().containsValue(false) && !r.checks().containsValue(false);
+    }
+
+    static List<Uplift> uplift(List<RunResult> with, List<RunResult> without) {
+        Map<String, List<RunResult>> withByCase = byCaseName(with);
+        Map<String, List<RunResult>> withoutByCase = byCaseName(without);
+        List<Uplift> out = new ArrayList<>();
+        withByCase.forEach((name, on) -> {
+            List<RunResult> all = withoutByCase.getOrDefault(name, List.of());
+            List<RunResult> off = all.stream().filter(r -> !r.skillUsed()).toList();
+            out.add(new Uplift(name,
+                    (int) on.stream().filter(Report::codePassed).count(), on.size(),
+                    (int) off.stream().filter(Report::codePassed).count(), off.size(),
+                    all.size() - off.size(),
+                    (int) on.stream().filter(RunResult::skillUsed).count(),
+                    (int) on.stream().filter(RunResult::skillUseKnown).count(),
+                    mean(on, true), mean(off, true),
+                    Math.round(mean(on, false)), Math.round(mean(off, false))));
+        });
+        return out;
+    }
+
+    static String upliftTable(List<Uplift> rows) {
+        StringBuilder sb = new StringBuilder("### With and without the skill\n\n")
+                .append("| Case | With | Without | Change (points) | Skill used | Cost per run, with / without | Time per run, with / without |\n")
+                .append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+        for (Uplift u : rows) {
+            String change = "-";
+            if (u.withoutRuns() > 0) {
+                double points = round(rate(u.withPassed(), u.withRuns()) - rate(u.withoutPassed(), u.withoutRuns()));
+                change = (points > 0 ? "+" : "") + fmt(points);
+            }
+            sb.append("| ").append(u.caseName())
+                    .append(" | ").append(u.withPassed()).append('/').append(u.withRuns())
+                    .append(" | ").append(u.withoutPassed()).append('/').append(u.withoutRuns())
+                    .append(" | ").append(change)
+                    .append(" | ").append(u.skillUseKnown() == 0 ? "unknown" : u.skillUsed() + "/" + u.withRuns())
+                    .append(" | ").append(u.withCost() == 0 && u.withoutCost() == 0 ? "n/a"
+                            : round(u.withCost()) + " / " + round(u.withoutCost()) + " USD")
+                    .append(" | ").append(u.withMs() / 1000).append("s / ").append(u.withoutMs() / 1000).append("s |\n");
+        }
+        int excluded = rows.stream().mapToInt(Uplift::excluded).sum();
+        if (excluded > 0) {
+            sb.append("\n**").append(excluded).append(" run(s) without the skill were left out because the agent ")
+                    .append("still reached it. Remove other installed copies and run again.**\n");
+        }
+        return sb.append("\nA pass means the build, rules and checks passed; skill use is not required on either side. ")
+                .append("With few runs per case, small differences are noise.\n").toString();
+    }
+
+    private static Map<String, List<RunResult>> byCaseName(List<RunResult> runs) {
+        Map<String, List<RunResult>> map = new TreeMap<>();
+        runs.forEach(r -> map.computeIfAbsent(r.skill() + "/" + r.caseId(), k -> new ArrayList<>()).add(r));
+        return map;
+    }
+
+    private static double mean(List<RunResult> runs, boolean cost) {
+        return runs.stream().mapToDouble(r -> cost ? r.costUsd() : r.durationMs()).average().orElse(0);
+    }
+
     static List<SkillSummary> summarize(List<RunResult> runs) {
         Map<String, List<RunResult>> bySkill = new TreeMap<>();
         runs.forEach(r -> bySkill.computeIfAbsent(r.skill(), k -> new ArrayList<>()).add(r));
