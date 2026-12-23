@@ -176,7 +176,7 @@ public class OrderSecurityService {
 
 ## Verification scope
 
-The repository fixture targets Boot 4.2.0 with Java 17/21 and checks
+The repository fixture targets Boot 4.2.1 with Java 17/21 and checks
 signed-token validation and issuer/subject mapping; it does not contact a production identity provider. Check the
 [coverage matrix](https://github.com/rrezartprebreza/spring-boot-skills/blob/main/verification/MATRIX.md)
 before treating another minor version or an illustrative snippet as verified.

@@ -16,7 +16,7 @@ description: >
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-bom</artifactId>
-            <version>2.1.0</version>
+            <version>2.1.1</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -48,7 +48,7 @@ description: >
 </dependencies>
 ```
 
-> **Version pairing matters.** The audit fixture pairs Boot 4.2.0 with **Spring AI 2.1.0**. Check the project's BOM before upgrading;
+> **Version pairing matters.** The audit fixture pairs Boot 4.2.1 with **Spring AI 2.1.1**. Check the project's BOM before upgrading;
 > the 1.x line targets Boot 3 only. Starter coordinates follow `spring-ai-starter-model-<provider>`
 > (e.g. `-model-anthropic`, `-model-openai`) and `spring-ai-starter-vector-store-<store>`.
 > Agents trained on pre-1.0 Spring AI emit `spring-ai-<x>-spring-boot-starter` — those names

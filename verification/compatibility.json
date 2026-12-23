@@ -11,7 +11,7 @@
       "contract": "4.3.4"
     },
     "4": {
-      "boot": "4.2.0",
+      "boot": "4.2.1",
       "java": [
         17,
         21
@@ -488,7 +488,7 @@
     {
       "boot": 4,
       "skill": "api-contract-testing",
-      "source_sha256": "84493595597632ba65bf3aff18dff99b61b87488e4a081984c1dcdcfe42131c4",
+      "source_sha256": "0b0a83dad3cb136b13d13820610e38236423cb7b13cb8de4918f8c716f300a86",
       "compiled": "Shipped YAML generates producer tests, both trees",
       "runtime": "Contract 4.3.4 / 5.0.3: real MVC adapter, changed-status mutation rejection and local stub JAR; no deployed consumer or authentication proof",
       "evidence": "verification/MATRIX.md"
@@ -600,7 +600,7 @@
     {
       "boot": 4,
       "skill": "http-interface-clients",
-      "source_sha256": "7d6925a49b41f302dace3a72f160884012a074c0adc5ba0d3e8368aa492478a1",
+      "source_sha256": "446906c061e870cc69da14e9af89e1acca420a20512aa26d1bfcfa5d88377c98",
       "compiled": "CatalogHttpClient, both trees",
       "runtime": "Real stub HTTP server: transient/permanent status classification and read timeout",
       "evidence": "verification/MATRIX.md"
@@ -640,7 +640,7 @@
     {
       "boot": 4,
       "skill": "mcp-server",
-      "source_sha256": "b59bfc02b2f2ffcf3619eb51caa88c842cc31a54154d97db15e55e832f2d631e",
+      "source_sha256": "1852bda1a473b344f56e42827af134495477105a3bfdebfa5b6bad3c0beef46b",
       "compiled": "Boot 4 OrderMcpTools",
       "runtime": "Boot 4 stdio initialization, tool discovery and structured order response; no remote transport, authorization or Boot 3 session test",
       "evidence": "verification/MATRIX.md"
@@ -656,7 +656,7 @@
     {
       "boot": 4,
       "skill": "multi-tenancy",
-      "source_sha256": "e3ccbede76f4fe1b99a13beee0553aee6d68443224f150bf4e81f3e1c0c1e22f",
+      "source_sha256": "74c0c6d0a236f30620e3497fed057d8303dac790a55ea9afc5ab1ae7c83c2846",
       "compiled": "Shared-schema templates, both trees",
       "runtime": "PostgreSQL reads/writes, cache-key isolation, filter cleanup and pooled task propagation",
       "evidence": "verification/MATRIX.md"
@@ -672,7 +672,7 @@
     {
       "boot": 4,
       "skill": "oauth2-resource-server",
-      "source_sha256": "7948a4f2b6550e5b509d8969e977e4caa9d23692909c91780f0af6ba994b884d",
+      "source_sha256": "de2762c2b7960ea0c79498437b42a993ba8dabc7af54890f0ffbf3845f24d06d",
       "compiled": "Config, extractor and identity, both trees",
       "runtime": "Signed-token issuer/audience/expiry rejection, missing scopes and email-independent account mapping",
       "evidence": "verification/MATRIX.md"
@@ -712,7 +712,7 @@
     {
       "boot": 4,
       "skill": "resilience-retry",
-      "source_sha256": "bd55d356d0e2abf147001220e3f32e94479fa179c9209539d3ca8d5bc36755a3",
+      "source_sha256": "fbcb840ac157d1c597a52e2e4830e49780d2ed21640de6f3a1dc62986a86fa92",
       "compiled": "CatalogRetryService, both trees",
       "runtime": "Real proxies: recovery, exhaustion, permanent errors and interruption",
       "evidence": "verification/MATRIX.md"
@@ -760,7 +760,7 @@
     {
       "boot": 4,
       "skill": "spring-ai-integration",
-      "source_sha256": "3a0db76030772d81638fd2ec3639fd1caeb6b63c170d48f7948786524ef07599",
+      "source_sha256": "2ae525e740d44e534d2ebf16f95e1f20ed32cce35f4c1ac4ef4f134772d8c2f2",
       "compiled": "No",
       "runtime": "No provider or conversation tests",
       "evidence": "verification/MATRIX.md"
@@ -840,7 +840,7 @@
     {
       "boot": 4,
       "skill": "spring-data-redis",
-      "source_sha256": "673e6308565d4e5a7e963b417583da9ca749531ef6c3d61aae928752480ff835",
+      "source_sha256": "11a94915af0ee7045acdedb676667471f41498b1bb380ea4536a1d5e42a17236",
       "compiled": "Config, coalescing manager, optional lookup and atomic limiter, both trees",
       "runtime": "Redis 7.4: concurrent loads, TTL, serialization, transaction callbacks, concurrent admission and fixed-window expiry; injected outage failures and real recovered reads",
       "evidence": "verification/MATRIX.md"
@@ -888,7 +888,7 @@
     {
       "boot": 4,
       "skill": "testing-pyramid",
-      "source_sha256": "a9bd4e9c97780fa8380fff522be5e12d49220ec9d7414747a2c46b6f7a46f886",
+      "source_sha256": "9f46b5535bcd53b3d2a3dc55555e46739573b133f27b6fe71efe02ef347134f2",
       "compiled": "good-controller-test.java, both trees",
       "runtime": "Real MVC slices: accepted write, anonymous denial, missing CSRF and invalid body; other inline/Testcontainers snippets still illustrative",
       "evidence": "verification/MATRIX.md"
